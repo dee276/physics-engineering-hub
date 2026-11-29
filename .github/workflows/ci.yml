@@ -1,0 +1,33 @@
+name: Physics Engineering Hub CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  environment-check:
+    name: Environment Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Display environment
+        run: |
+          echo "Physics Engineering Hub CI"
+          git --version
+          node --version
+          npm --version
+          docker --version
+
+      - name: Display project structure
+        run: ls -la
