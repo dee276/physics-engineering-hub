@@ -13,21 +13,30 @@ permissions:
   contents: read
 
 jobs:
-  environment-check:
-    name: Environment Check
+  frontend-ci:
+    name: Angular Build and Tests
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apps/frontend
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Display environment
-        run: |
-          echo "Physics Engineering Hub CI"
-          git --version
-          node --version
-          npm --version
-          docker --version
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: apps/frontend/package-lock.json
 
-      - name: Display project structure
-        run: ls -la
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Angular application
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test -- --watch=false --browsers=ChromeHeadless
