@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/.angular
+**/.terraform
+**/*.tfstate
+**/*.tfstate.*
+**/.venv
+**/__pycache__
+**/.env
+**/.env.*
+**/*.tfvars
+**/*.pem
+**/*.key
