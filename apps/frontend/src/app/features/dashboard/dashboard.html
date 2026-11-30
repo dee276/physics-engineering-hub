@@ -1,0 +1,27 @@
+<section class="dashboard">
+  <div class="welcome">
+    <p class="eyebrow">PHYSICS ENGINEERING HUB</p>
+    <h1>Engineering Workspace</h1>
+    <p>Explore. Simulate. Solve.</p>
+  </div>
+
+  <section class="featured">
+    <span class="tag">ING150</span>
+    <h2>Statics &amp; Dynamics</h2>
+    <p>
+      Explore mechanical systems, forces, moments, equilibrium and motion through interactive
+      scientific experiments.
+    </p>
+
+    <a class="launch-button" routerLink="/virtual-lab"> Explore laboratories → </a>
+  </section>
+
+  <div class="modules">
+    @for (module of modules; track module.route) {
+      <a class="module" [routerLink]="module.route">
+        <h3>{{ module.title }}</h3>
+        <p>{{ module.description }}</p>
+      </a>
+    }
+  </div>
+</section>

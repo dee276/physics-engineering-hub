@@ -1,0 +1,396 @@
+<section class="laboratory">
+  <p class="eyebrow">ING150 / VIRTUAL LABORATORY</p>
+
+  <h1>2D Static Equilibrium</h1>
+
+  <p class="subtitle">Equilibrium of a particle subjected to three forces.</p>
+
+  <section class="panel">
+    <div class="experiment-layout">
+      <section class="panel simulation-panel">
+        <h2>Experimental setup</h2>
+
+        <svg viewBox="0 0 620 580" class="experiment-svg">
+          <defs>
+            <pattern id="lab-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#26354a" stroke-width="0.5" />
+            </pattern>
+          </defs>
+
+          <!-- Background -->
+          <rect width="620" height="580" fill="#0b1120" />
+
+          <rect width="620" height="580" fill="url(#lab-grid)" />
+
+          <!-- Support distance -->
+          <line [attr.x1]="leftX" y1="35" [attr.x2]="rightX" y2="35" stroke="#94a3b8" />
+
+          <text x="300" y="25" text-anchor="middle" fill="#e2e8f0">a = {{ a.toFixed(2) }} m</text>
+
+          <!-- Horizontal reference -->
+          <line
+            [attr.x1]="leftX"
+            [attr.y1]="supportY"
+            [attr.x2]="rightX"
+            [attr.y2]="supportY"
+            stroke="#64748b"
+            stroke-dasharray="5 5"
+          />
+
+          <!-- Left cable -->
+          <line
+            [attr.x1]="leftX"
+            [attr.y1]="supportY"
+            [attr.x2]="ringX"
+            [attr.y2]="ringY"
+            stroke="#38bdf8"
+            stroke-width="3"
+          />
+
+          <!-- Right cable -->
+          <line
+            [attr.x1]="rightX"
+            [attr.y1]="supportY"
+            [attr.x2]="ringX"
+            [attr.y2]="ringY"
+            stroke="#38bdf8"
+            stroke-width="3"
+          />
+
+          <!-- Pulley -->
+          <circle
+            [attr.cx]="leftX"
+            [attr.cy]="supportY"
+            r="14"
+            fill="#334155"
+            stroke="#94a3b8"
+            stroke-width="2"
+          />
+
+          <circle [attr.cx]="leftX" [attr.cy]="supportY" r="4" fill="#94a3b8" />
+
+          <!-- Right support -->
+          <rect
+            [attr.x]="rightX - 10"
+            [attr.y]="supportY - 10"
+            width="20"
+            height="20"
+            fill="#64748b"
+          />
+
+          <!-- Counterweight cable -->
+          <line
+            [attr.x1]="leftX - 14"
+            [attr.y1]="supportY"
+            [attr.x2]="leftX - 14"
+            y2="260"
+            stroke="#38bdf8"
+            stroke-width="3"
+          />
+
+          <!-- Counterweight -->
+          <rect
+            [attr.x]="leftX - 44"
+            y="260"
+            width="60"
+            height="50"
+            rx="5"
+            fill="#334155"
+            stroke="#94a3b8"
+          />
+
+          <text [attr.x]="leftX - 14" y="290" text-anchor="middle" fill="white">
+            {{ counterweight * 1000 }} g
+          </text>
+
+          <!-- Suspended mass cable -->
+          <line
+            [attr.x1]="ringX"
+            [attr.y1]="ringY"
+            [attr.x2]="ringX"
+            [attr.y2]="ringY + 65"
+            stroke="#94a3b8"
+            stroke-width="2"
+          />
+
+          <!-- Suspended mass -->
+          <rect
+            [attr.x]="ringX - 30"
+            [attr.y]="ringY + 65"
+            width="60"
+            height="50"
+            rx="5"
+            fill="#334155"
+            stroke="#94a3b8"
+          />
+
+          <text [attr.x]="ringX" [attr.y]="ringY + 95" text-anchor="middle" fill="white">
+            {{ mass * 1000 }} g
+          </text>
+
+          <!-- Ring -->
+          <circle
+            [attr.cx]="ringX"
+            [attr.cy]="ringY"
+            r="8"
+            fill="#0b1120"
+            stroke="#ffffff"
+            stroke-width="3"
+          />
+
+          <!-- Height measurement -->
+          <!-- Height measurement -->
+
+          <!-- Vertical dimension -->
+          <line
+            x1="570"
+            [attr.y1]="supportY"
+            x2="570"
+            [attr.y2]="ringY"
+            stroke="#fbbf24"
+            stroke-dasharray="5 4"
+          />
+
+          <!-- Lower horizontal reference -->
+          <line
+            [attr.x1]="ringX + 10"
+            [attr.y1]="ringY"
+            x2="570"
+            [attr.y2]="ringY"
+            stroke="#fbbf24"
+            stroke-dasharray="5 4"
+          />
+
+          <!-- Upper horizontal reference -->
+          <line
+            [attr.x1]="rightX + 10"
+            [attr.y1]="supportY"
+            x2="570"
+            [attr.y2]="supportY"
+            stroke="#fbbf24"
+            stroke-dasharray="5 4"
+          />
+
+          <!-- Upper dimension tick -->
+          <line x1="564" [attr.y1]="supportY" x2="576" [attr.y2]="supportY" stroke="#fbbf24" />
+
+          <!-- Lower dimension tick -->
+          <line x1="564" [attr.y1]="ringY" x2="576" [attr.y2]="ringY" stroke="#fbbf24" />
+
+          <!-- Height label -->
+          <text x="580" [attr.y]="(supportY + ringY) / 2" fill="#fbbf24">h</text>
+          <!-- Cable labels -->
+          <text
+            [attr.x]="(leftX + ringX) / 2"
+            [attr.y]="(supportY + ringY) / 2 - 15"
+            fill="#38bdf8"
+          >
+            T₁
+          </text>
+
+          <text
+            [attr.x]="(rightX + ringX) / 2"
+            [attr.y]="(supportY + ringY) / 2 - 15"
+            fill="#38bdf8"
+          >
+            T₂
+          </text>
+        </svg>
+
+        <div class="live-results">
+          <article>
+            <span>Height h</span>
+            <strong> {{ (current.h * 100).toFixed(3) }} cm </strong>
+          </article>
+
+          <article>
+            <span>Right tension</span>
+            <strong> {{ current.rightTension.toFixed(3) }} N </strong>
+          </article>
+
+          <article>
+            <span>Angle α</span>
+            <strong> {{ degrees(current.alpha).toFixed(2) }}° </strong>
+          </article>
+
+          <article>
+            <span>Angle θ</span>
+            <strong> {{ degrees(current.theta).toFixed(2) }}° </strong>
+          </article>
+        </div>
+      </section>
+
+      <aside class="panel controls">
+        <h2>Parameters</h2>
+
+        <label>Counterweight</label>
+
+        <select [(ngModel)]="counterweight">
+          @for (mc of counterweights; track mc) {
+            <option [ngValue]="mc">{{ mc * 1000 }} g</option>
+          }
+        </select>
+
+        <label> Suspended mass: {{ mass * 1000 }} g </label>
+
+        <input type="range" min="0.3" max="0.7" step="0.05" [(ngModel)]="mass" />
+
+        <label> Support distance: {{ a.toFixed(2) }} m </label>
+
+        <input type="range" min="0.9" max="1.3" step="0.01" [(ngModel)]="a" />
+
+        <label> Right cable: {{ r.toFixed(2) }} m </label>
+
+        <input type="range" min="0.4" max="0.8" step="0.01" [(ngModel)]="r" />
+
+        <label class="checkbox-control">
+          <input type="checkbox" [(ngModel)]="includeHangers" />
+          Include 50 g hangers
+        </label>
+
+        <button (click)="reset()">Reset experiment</button>
+      </aside>
+    </div>
+  </section>
+
+  <app-free-body-diagram [forces]="forces" />
+  <section class="panel">
+    <h2>Theoretical results</h2>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Counterweight (g)</th>
+            <th>h (cm)</th>
+            <th>α (°)</th>
+            <th>θ (°)</th>
+            <th>Right tension (N)</th>
+            <th>Residual (N)</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of results; track row.counterweight) {
+            <tr>
+              <td>{{ row.counterweight * 1000 }}</td>
+              <td>{{ (row.h * 100).toFixed(3) }}</td>
+              <td>{{ degrees(row.alpha).toFixed(2) }}</td>
+              <td>{{ degrees(row.theta).toFixed(2) }}</td>
+              <td>{{ row.rightTension.toFixed(3) }}</td>
+              <td>{{ row.residual.magnitude().toExponential(2) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <!-- Experimental analysis -->
+  <section class="panel">
+    <h2>Experimental Analysis</h2>
+
+    <p>
+      Enter the measured height for each counterweight. All measurements must be in centimeters.
+    </p>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Counterweight (g)</th>
+            <th>Theoretical h (cm)</th>
+            <th>Measured h (cm)</th>
+            <th>Absolute error (cm)</th>
+            <th>Relative error (%)</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of experimentalResults; track row.counterweight) {
+            <tr>
+              <td>{{ row.counterweight * 1000 }}</td>
+
+              <td>{{ row.theoretical.toFixed(3) }}</td>
+
+              <td>
+                <input
+                  class="measurement-input"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="Enter height"
+                  [(ngModel)]="measurements[row.counterweight]"
+                />
+              </td>
+
+              <td>
+                {{ row.absoluteError?.toFixed(3) ?? '—' }}
+              </td>
+
+              <td>
+                {{ row.relativeError?.toFixed(2) ?? '—' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <button class="analysis-button" (click)="clearMeasurements()">Clear measurements</button>
+  </section>
+
+  <!-- Sensitivity analysis -->
+  <section class="panel">
+    <h2>Sensitivity Analysis</h2>
+
+    <p>Evaluate the effect of a ±5% variation around the current laboratory parameters.</p>
+
+    <div class="sensitivity-controls">
+      <label>Parameter to modify</label>
+
+      <select [(ngModel)]="sensitivityParameter">
+        @for (parameter of sensitivityParameters; track parameter.key) {
+          <option [ngValue]="parameter.key">
+            {{ parameter.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <p>
+      Reference counterweight:
+      {{ counterweight * 1000 }} g
+    </p>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Variation (%)</th>
+            <th>Calculated h (cm)</th>
+            <th>Height variation (%)</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of sensitivityResults; track row.variation) {
+            <tr [class.nominal-row]="row.variation === 0">
+              <td>
+                {{ row.variation > 0 ? '+' : '' }}
+                {{ row.variation }} %
+              </td>
+
+              <td>
+                {{ row.height?.toFixed(3) ?? 'Invalid geometry' }}
+              </td>
+
+              <td>
+                {{ row.change?.toFixed(2) ?? '—' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

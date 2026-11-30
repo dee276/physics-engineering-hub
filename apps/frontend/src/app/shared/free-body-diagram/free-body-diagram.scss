@@ -1,0 +1,105 @@
+:host {
+  display: block;
+  margin-top: 24px;
+}
+
+.diagram-panel {
+  padding: 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.diagram-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.state {
+  color: #f87171;
+  font-size: 12px;
+}
+
+.state.equilibrium {
+  color: #4ade80;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.diagram text {
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.force-table {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 14px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+th {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+td {
+  font-family: monospace;
+}
+
+.total {
+  font-weight: bold;
+}
+
+.equations {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.equations article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.equations span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.equations strong {
+  color: var(--accent);
+  font-family: monospace;
+  font-size: 18px;
+}

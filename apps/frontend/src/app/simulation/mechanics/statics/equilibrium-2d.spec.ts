@@ -1,0 +1,73 @@
+import { solveEquilibrium2D } from './equilibrium-2d';
+
+describe('2D Static Equilibrium', () => {
+  const nominal = {
+    a: 1.05,
+    r: 0.60,
+    mass: 0.5,
+    counterweight: 0.5,
+    gravity: 9.81
+  };
+
+  it('should satisfy force equilibrium', () => {
+    for (const counterweight of [0.5, 0.7, 0.9]) {
+      const result = solveEquilibrium2D({
+        ...nominal,
+        counterweight
+      });
+
+      expect(result.residual.magnitude())
+        .toBeLessThan(1e-6);
+    }
+  });
+
+  it('should preserve the right cable length', () => {
+    const result = solveEquilibrium2D(nominal);
+
+    const length = Math.hypot(
+      nominal.a - result.x,
+      result.h
+    );
+
+    expect(length).toBeCloseTo(nominal.r, 8);
+  });
+
+  it('should produce a positive physical height', () => {
+    const result = solveEquilibrium2D(nominal);
+
+    expect(result.h).toBeGreaterThan(0);
+    expect(result.h).toBeLessThan(nominal.r);
+  });
+
+  it('should reduce height when counterweight increases', () => {
+    const first = solveEquilibrium2D(nominal);
+
+    const second = solveEquilibrium2D({
+      ...nominal,
+      counterweight: 0.9
+    });
+
+    expect(second.h).toBeLessThan(first.h);
+  });
+
+  it('should reject invalid geometry', () => {
+    expect(() =>
+      solveEquilibrium2D({
+        ...nominal,
+        a: 0.4
+      })
+    ).toThrow();
+  });
+
+  it('should reproduce a symmetric equilibrium', () => {
+    const result = solveEquilibrium2D({
+      ...nominal,
+      a: Math.sqrt(3) * nominal.r
+    });
+
+    expect(result.h).toBeCloseTo(0.3, 8);
+    expect(result.alpha).toBeCloseTo(Math.PI / 6, 8);
+    expect(result.theta).toBeCloseTo(Math.PI / 6, 8);
+    expect(result.rightTension).toBeCloseTo(4.905, 8);
+  });
+});

@@ -1,0 +1,27 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  flex: 1;
+}
+
+.main-content {
+  padding: 32px;
+  min-width: 0;
+  overflow: auto;
+}
+
+@media (max-width: 768px) {
+  .workspace {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+}

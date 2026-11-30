@@ -1,0 +1,167 @@
+<section class="diagram-panel">
+
+<header class="diagram-header">
+<h2>Free Body Diagram</h2>
+
+<span
+class="state"
+[class.equilibrium]="isEquilibrium"
+>
+{{ isEquilibrium ? 'Equilibrium' : 'Unbalanced' }}
+</span>
+</header>
+
+<svg viewBox="0 0 600 400" class="diagram">
+
+<defs>
+<pattern
+id="dcl-grid"
+width="20"
+height="20"
+patternUnits="userSpaceOnUse"
+>
+<path
+d="M20 0 L0 0 0 20"
+fill="none"
+stroke="#26354a"
+stroke-width="0.5"
+/>
+</pattern>
+
+@for (force of forces; track $index) {
+  <marker
+    [attr.id]="'force-arrow-' + $index"
+    markerWidth="8"
+      markerHeight="8"
+      refX="7"
+      refY="4"
+      orient="auto"
+      >
+      <path
+      d="M0 0 L8 4 L0 8 Z"
+      [attr.fill]="force.color"
+      />
+        </marker>
+}
+</defs>
+
+<rect width="600" height="400" fill="#0b1120" />
+
+<rect
+width="600"
+height="400"
+fill="url(#dcl-grid)"
+/>
+
+<!-- Cartesian axes -->
+<line
+x1="30" y1="200"
+x2="570" y2="200"
+stroke="#64748b"
+stroke-dasharray="5 5"
+/>
+
+<line
+x1="300" y1="20"
+x2="300" y2="380"
+stroke="#64748b"
+stroke-dasharray="5 5"
+/>
+
+<text x="575" y="190" fill="#94a3b8">x</text>
+<text x="310" y="25" fill="#94a3b8">y</text>
+
+<!-- Force vectors -->
+@for (force of forces; track $index) {
+
+  @if (magnitude(force) > 1e-9) {
+
+    <line
+      [attr.x1]="originX"
+      [attr.y1]="originY"
+        [attr.x2]="endX(force)"
+          [attr.y2]="endY(force)"
+            [attr.stroke]="force.color"
+              stroke-width="3"
+                [attr.marker-end]="
+                'url(#force-arrow-' + $index + ')'
+                    "
+                    />
+
+                    <text
+                    [attr.x]="endX(force)"
+                    [attr.y]="endY(force) - 15"
+                    [attr.fill]="force.color"
+                    text-anchor="middle"
+                    >
+
+                    {{ force.label }} =
+                    {{ magnitude(force).toFixed(2) }} N
+                    </text>
+
+                    }
+                    }
+
+                    <!-- Particle -->
+                    <circle
+                    [attr.cx]="originX"
+                [attr.cy]="originY"
+                r="6"
+                fill="white"
+                />
+
+                </svg>
+
+                <div class="force-table">
+                <table>
+                <thead>
+                <tr>
+                <th>Force</th>
+                <th>Fx (N)</th>
+                <th>Fy (N)</th>
+                <th>Magnitude (N)</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                @for (force of forces; track $index) {
+                  <tr>
+                    <td [style.color]="force.color">
+                    {{ force.label }}
+                  </td>
+                    <td>{{ format(force.fx) }}</td>
+                    <td>{{ format(force.fy) }}</td>
+                    <td>{{ format(magnitude(force)) }}</td>
+                    </tr>
+                }
+
+<tr class="total">
+<td>Resultant</td>
+<td>{{ format(sumFx) }}</td>
+<td>{{ format(sumFy) }}</td>
+<td>{{ format(residual) }}</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="equations">
+
+<article>
+<span>ΣFx</span>
+<strong>{{ format(sumFx) }} N</strong>
+</article>
+
+<article>
+<span>ΣFy</span>
+<strong>{{ format(sumFy) }} N</strong>
+</article>
+
+<article>
+<span>Residual</span>
+<strong>{{ residual.toExponential(2) }} N</strong>
+</article>
+
+</div>
+
+</section>

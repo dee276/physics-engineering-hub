@@ -1,0 +1,78 @@
+.laboratory {
+  max-width: 1400px;
+  margin: auto;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+h1 {
+  font-size: 32px;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+}
+
+h2 {
+  margin-top: 40px;
+  font-size: 20px;
+}
+
+.experiments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.experiment {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tags span {
+  padding: 4px 8px;
+  background: var(--bg-panel);
+  color: var(--accent);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.experiment h3 {
+  color: var(--text-primary);
+}
+
+.experiment p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  flex: 1;
+}
+
+button {
+  margin-top: 16px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg-primary);
+  cursor: pointer;
+}
+
+button:disabled {
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}

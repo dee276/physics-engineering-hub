@@ -1,0 +1,35 @@
+<section class="laboratory">
+  <p class="eyebrow">VIRTUAL LABORATORY</p>
+
+  <h1>Physics Experiments</h1>
+
+  <p class="subtitle">Explore interactive engineering laboratories.</p>
+
+  <h2>ING150 — Statics &amp; Dynamics</h2>
+
+  <div class="experiments">
+    @for (experiment of experiments; track experiment.id) {
+      <article class="experiment">
+        <div class="tags">
+          <span>{{ experiment.course }}</span>
+          <span>{{ experiment.dimension }}</span>
+          <span>{{ experiment.category }}</span>
+        </div>
+
+        <h3>{{ experiment.title }}</h3>
+
+        <p>{{ experiment.description }}</p>
+        <button
+          [disabled]="experiment.status !== 'available'"
+          (click)="launchExperiment(experiment.id)"
+        >
+          @if (experiment.status === 'available') {
+            Launch experiment
+          } @else {
+            Coming soon
+          }
+        </button>
+      </article>
+    }
+  </div>
+</section>
