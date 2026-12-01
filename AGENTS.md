@@ -62,6 +62,16 @@ available. Never apply or deploy without explicit approval.
 5. Validate Docker/Terraform where available and record unavailable runtime prerequisites.
 6. Obtain architect review and product-owner approval before merge, tag, or deployment.
 
+## Current session status
+
+Mission 05 is complete on `codex/mission-05-release` in draft pull request #9 against `main`.
+The product owner successfully built and launched the application locally with Docker Compose and
+accessed it on port 8080. The exact current state, completed missions, remaining work, limitations,
+and resume procedure are recorded in [SESSION_HANDOFF.md](SESSION_HANDOFF.md).
+
+Do not merge, tag, deploy, or modify application code when resuming unless the architect and
+product owner provide the required approval and scope.
+
 ## Roadmap
 
 Advanced dynamics and kinematics, richer scientific analysis, a reviewed backend/API, and hardware
