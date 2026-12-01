@@ -1,4 +1,5 @@
 cat > README.md <<'EOF'
+
 # Physics Engineering Hub
 
 An interactive scientific computing and engineering
@@ -14,16 +15,24 @@ visualization and problem solving.
 - TI-Nspire calculator integration
 - Experimental data analysis
 
-## Technology stack
+## Current technology stack
 
 - Angular and TypeScript
-- Three.js
-- Python and FastAPI
-- NumPy, SciPy and SymPy
-- C++ and WebAssembly
-- Docker and Docker Compose
-- Terraform
+- Three.js (current generic 3D viewport)
+- SCSS and Angular Router/Forms
+- Docker and Docker Compose (configuration present; runtime requires Docker)
+- Terraform with the Docker provider (local configuration)
 - GitHub Actions
+
+### Future stack, not currently implemented
+
+Python/FastAPI, NumPy/SciPy/SymPy, and C++/WebAssembly are roadmap options only. Do not assume
+backend services or native/WASM computation exist until they are added and tested.
+
+## Documentation
+
+- Contributor architecture and scientific constraints: [AGENTS.md](AGENTS.md)
+- Frontend commands and Angular notes: [apps/frontend/README.md](apps/frontend/README.md)
 
 ## Roadmap
 

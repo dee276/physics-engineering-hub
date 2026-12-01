@@ -1,5 +1,9 @@
 # Frontend
 
+The current frontend is an Angular 20 standalone application. The implemented product slice is
+the ING150 2D static-equilibrium laboratory; other routed screens remain intentionally scoped or
+placeholder until their domain requirements are supplied.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.43.
 
 ## Development server
@@ -43,6 +47,17 @@ To execute unit tests with the [Karma](https://karma-runner.github.io) test runn
 ```bash
 ng test
 ```
+
+CI runs `npm test -- --watch=false --browsers=ChromeHeadless`. The Karma server needs permission
+to bind localhost port 9876. Tests cover the application shell, vector/force math, equilibrium
+solver, experimental-analysis helpers, measurement storage, and deterministic report exports.
+
+## Scientific boundaries
+
+The solver uses an idealized three-force model. Measurements are user observations stored locally
+by apparatus setup; no uncertainty or instrument resolution is inferred. The 50 g hanger option is
+an unverified convention pending the original ING150 lab protocol. See the repository
+[contributor guide](../../AGENTS.md) for architecture and roadmap constraints.
 
 ## Running end-to-end tests
 

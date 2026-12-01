@@ -91,6 +91,20 @@ td {
   font-size: 13px;
 }
 
+.assumption-note {
+  padding: 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-panel);
+  line-height: 1.5;
+}
+
+.error-message {
+  padding: 12px;
+  border: 1px solid #f87171;
+  color: #fecaca !important;
+  background: #3f1d2e;
+}
+
 .controls select,
 .controls button {
   padding: 12px;

@@ -223,29 +223,66 @@
       <aside class="panel controls">
         <h2>Parameters</h2>
 
-        <label>Counterweight</label>
+        <p class="assumption-note">
+          Model assumptions: idealized three-force equilibrium. The 50 g hanger convention is
+          provisional and must be confirmed against the original ING150 protocol.
+        </p>
 
-        <select [(ngModel)]="counterweight">
+        @if (inputError; as error) {
+          <p class="error-message" role="alert">{{ error }}</p>
+        }
+
+        <label for="counterweight">Counterweight (kg)</label>
+
+        <select
+          id="counterweight"
+          [ngModel]="counterweight"
+          (ngModelChange)="setParameter('counterweight', $event)"
+        >
           @for (mc of counterweights; track mc) {
             <option [ngValue]="mc">{{ mc * 1000 }} g</option>
           }
         </select>
 
-        <label> Suspended mass: {{ mass * 1000 }} g </label>
+        <label for="mass">Suspended mass: {{ mass * 1000 }} g</label>
 
-        <input type="range" min="0.3" max="0.7" step="0.05" [(ngModel)]="mass" />
+        <input
+          id="mass"
+          type="range"
+          min="0.3"
+          max="0.7"
+          step="0.05"
+          [ngModel]="mass"
+          (ngModelChange)="setParameter('mass', $event)"
+        />
 
-        <label> Support distance: {{ a.toFixed(2) }} m </label>
+        <label for="support-distance">Support distance a: {{ a.toFixed(2) }} m</label>
 
-        <input type="range" min="0.9" max="1.3" step="0.01" [(ngModel)]="a" />
+        <input
+          id="support-distance"
+          type="range"
+          min="0.9"
+          max="1.3"
+          step="0.01"
+          [ngModel]="a"
+          (ngModelChange)="setParameter('a', $event)"
+        />
 
-        <label> Right cable: {{ r.toFixed(2) }} m </label>
+        <label for="right-cable">Right cable r: {{ r.toFixed(2) }} m</label>
 
-        <input type="range" min="0.4" max="0.8" step="0.01" [(ngModel)]="r" />
+        <input
+          id="right-cable"
+          type="range"
+          min="0.4"
+          max="0.8"
+          step="0.01"
+          [ngModel]="r"
+          (ngModelChange)="setParameter('r', $event)"
+        />
 
         <label class="checkbox-control">
-          <input type="checkbox" [(ngModel)]="includeHangers" />
-          Include 50 g hangers
+          <input type="checkbox" [ngModel]="includeHangers" (ngModelChange)="setHangers($event)" />
+          Include 50 g hangers (unverified convention)
         </label>
 
         <button (click)="reset()">Reset experiment</button>
@@ -290,8 +327,11 @@
     <h2>Experimental Analysis</h2>
 
     <p>
-      Enter the measured height for each counterweight. All measurements must be in centimeters.
+      Enter observed height for each counterweight in centimeters. Values are saved locally for this
+      apparatus setup only; changing the setup loads a separate measurement set.
     </p>
+
+    <p class="assumption-note">No instrument resolution or uncertainty is inferred.</p>
 
     <div class="table-container">
       <table>
@@ -315,11 +355,15 @@
               <td>
                 <input
                   class="measurement-input"
+                  [attr.aria-label]="
+                    'Measured height for ' + row.counterweight * 1000 + ' grams (cm)'
+                  "
                   type="number"
                   min="0"
                   step="0.01"
                   placeholder="Enter height"
-                  [(ngModel)]="measurements[row.counterweight]"
+                  [ngModel]="measurements[row.counterweight]"
+                  (ngModelChange)="setMeasurement(row.counterweight, $event)"
                 />
               </td>
 
@@ -337,6 +381,9 @@
     </div>
 
     <button class="analysis-button" (click)="clearMeasurements()">Clear measurements</button>
+    <button class="analysis-button" type="button" (click)="downloadCsv()">
+      Download CSV report
+    </button>
   </section>
 
   <!-- Sensitivity analysis -->
