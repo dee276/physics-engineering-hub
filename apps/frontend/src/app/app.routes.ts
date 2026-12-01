@@ -1,4 +1,5 @@
 import { Equilibrium2d } from './features/virtual-lab/equilibrium-2d/equilibrium-2d';
+import { Equilibrium3D } from './features/virtual-lab/equilibrium-3d/equilibrium-3d';
 import { Routes } from '@angular/router';
 
 import { Dashboard } from './features/dashboard/dashboard';
@@ -22,5 +23,6 @@ export const routes: Routes = [
   { path: 'ti-nspire', component: TiNspire },
   { path: 'settings', component: Settings },
   { path: 'virtual-lab/equilibrium-2d', component: Equilibrium2d },
+  { path: 'virtual-lab/equilibrium-3d', component: Equilibrium3D },
   { path: '**', redirectTo: '' },
 ];
