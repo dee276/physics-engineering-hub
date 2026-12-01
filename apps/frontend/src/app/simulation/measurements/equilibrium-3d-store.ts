@@ -4,6 +4,9 @@ export interface Equilibrium3DMeasurementSetup {
   aX: number;
   aY: number;
   aZ: number;
+  dX: number;
+  dY: number;
+  dZ: number;
   ob: number;
   ba: number;
   oc: number;
@@ -21,6 +24,9 @@ export function equilibrium3DStorageKey(setup: Equilibrium3DMeasurementSetup): s
     setup.aX,
     setup.aY,
     setup.aZ,
+    setup.dX,
+    setup.dY,
+    setup.dZ,
     setup.ob,
     setup.ba,
     setup.oc,

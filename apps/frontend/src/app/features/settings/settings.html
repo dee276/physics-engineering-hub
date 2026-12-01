@@ -1,1 +1,17 @@
-<p>settings works!</p>
+<section class="settings-page">
+  <p class="eyebrow">WORKSPACE SETTINGS</p>
+  <h1>Settings</h1>
+  <section class="panel">
+    <h2>Local preferences</h2>
+    <label
+      ><input type="checkbox" [(ngModel)]="showUnits" (ngModelChange)="save()" /> Show units beside
+      values</label
+    ><label
+      ><input type="checkbox" [(ngModel)]="compactTables" (ngModelChange)="save()" /> Use compact
+      table spacing</label
+    >
+    <p>
+      Preferences are stored locally in this browser. No account or backend sync is implemented.
+    </p>
+  </section>
+</section>

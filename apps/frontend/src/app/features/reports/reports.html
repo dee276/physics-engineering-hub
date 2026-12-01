@@ -1,1 +1,42 @@
-<p>reports works!</p>
+<section class="reports-page">
+  <p class="eyebrow">SCIENTIFIC REPORTS</p>
+  <h1>Local Reports</h1>
+  <p class="subtitle">
+    Browse locally stored laboratory observations. Empty or corrupt records are ignored; no
+    measurements are invented.
+  </p>
+  <div class="actions">
+    <button (click)="refresh()">Refresh</button><button (click)="exportJson()">Export JSON</button
+    ><button (click)="print()">Print view</button>
+  </div>
+  @if (reports.length === 0) {
+    <section class="panel">
+      <h2>No local reports yet</h2>
+      <p>
+        Enter observations in a laboratory and save them locally to see setup-keyed records here.
+      </p>
+    </section>
+  }
+  @for (report of reports; track report.key) {
+    <section class="panel">
+      <h2>{{ report.experiment }}</h2>
+      <p class="key">{{ report.key }}</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Counterweight key</th>
+            <th>Measured value</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (measurement of report.measurements | keyvalue; track measurement.key) {
+            <tr>
+              <td>{{ measurement.key }}</td>
+              <td>{{ measurement.value ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</section>

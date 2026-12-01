@@ -41,6 +41,8 @@ export interface Equilibrium3DResult {
   message: string;
 }
 
+type GeometryStatus = 'valid' | 'no-solution' | 'degenerate';
+
 const EPSILON = 1e-8;
 const ANGLE_STEPS = 720;
 const ROOT_TOLERANCE = 1e-10;
@@ -66,6 +68,7 @@ function validate(input: Equilibrium3DInput): string | null {
   if (!finite) return 'All geometry and physical parameters must be finite.';
   if (input.ob <= 0 || input.ba <= 0 || input.oc <= 0)
     return 'Cable and position lengths must be positive.';
+  if (input.oc > input.ob) return 'OC cannot be greater than OB for this apparatus.';
   if (
     input.loadMass <= 0 ||
     input.ruleMass <= 0 ||
@@ -78,6 +81,21 @@ function validate(input: Equilibrium3DInput): string | null {
     return 'Rule center distance must be between zero and OB.';
   }
   return null;
+}
+
+function geometryStatus(input: Equilibrium3DInput): GeometryStatus {
+  const aLength = input.a.magnitude();
+  const difference = Math.abs(input.ob - input.ba);
+  const sum = input.ob + input.ba;
+  if (aLength > sum + EPSILON || aLength < difference - EPSILON) return 'no-solution';
+  if (
+    aLength <= EPSILON ||
+    Math.abs(aLength - sum) <= EPSILON ||
+    Math.abs(aLength - difference) <= EPSILON
+  ) {
+    return 'degenerate';
+  }
+  return 'valid';
 }
 
 function orthonormalBasis(axis: Vector3): [Vector3, Vector3] {
@@ -102,6 +120,26 @@ function circlePoint(input: Equilibrium3DInput, theta: number): Vector3 | null {
     .scale(centerDistance)
     .add(first.scale(radius * Math.cos(theta)))
     .add(second.scale(radius * Math.sin(theta)));
+}
+
+function tensionProjection(
+  fixedMoment: Vector3,
+  momentPerTba: Vector3,
+): { tba: number; residual: Vector3 } | null {
+  const denominator = momentPerTba.dot(momentPerTba);
+  if (denominator <= EPSILON) return null;
+  const tba = -fixedMoment.dot(momentPerTba) / denominator;
+  return { tba, residual: fixedMoment.add(momentPerTba.scale(tba)) };
+}
+
+function signedCrossResidual(fixedMoment: Vector3, momentPerTba: Vector3): number | null {
+  const cross = fixedMoment.cross(momentPerTba);
+  const components = [cross.x, cross.y, cross.z];
+  const index = components.reduce(
+    (best, value, current) => (Math.abs(value) > Math.abs(components[best]) ? current : best),
+    0,
+  );
+  return Number.isFinite(components[index]) ? components[index] : null;
 }
 
 function forceBreakdown(
@@ -131,17 +169,16 @@ function residualAtTheta(input: Equilibrium3DInput, theta: number): number | nul
 
   const unitBreakdown = forceBreakdown(input, b, 1);
   const fixedBreakdown = forceBreakdown(input, b, 0);
-  if (
-    !unitBreakdown ||
-    !fixedBreakdown ||
-    Math.abs(unitBreakdown.moment.y - fixedBreakdown.moment.y) <= EPSILON
-  ) {
-    return null;
-  }
-
-  const tba = -fixedBreakdown.moment.y / (unitBreakdown.moment.y - fixedBreakdown.moment.y);
-  if (tba <= EPSILON || !Number.isFinite(tba)) return null;
-  return fixedBreakdown.moment.z + tba * (unitBreakdown.moment.z - fixedBreakdown.moment.z);
+  if (!unitBreakdown || !fixedBreakdown) return null;
+  const projection = tensionProjection(
+    fixedBreakdown.moment,
+    unitBreakdown.moment.subtract(fixedBreakdown.moment),
+  );
+  if (!projection || projection.tba <= EPSILON || !Number.isFinite(projection.tba)) return null;
+  return signedCrossResidual(
+    fixedBreakdown.moment,
+    unitBreakdown.moment.subtract(fixedBreakdown.moment),
+  );
 }
 
 function bisectRoot(input: Equilibrium3DInput, low: number, high: number): number | null {
@@ -174,9 +211,9 @@ function branchAt(input: Equilibrium3DInput, theta: number): Equilibrium3DBranch
   const fixed = forceBreakdown(input, b, 0);
   if (!unit || !fixed) return null;
   const momentPerTba = unit.moment.subtract(fixed.moment);
-  if (Math.abs(momentPerTba.y) <= EPSILON) return null;
-
-  const tba = -fixed.moment.y / momentPerTba.y;
+  const projection = tensionProjection(fixed.moment, momentPerTba);
+  if (!projection) return null;
+  const tba = projection.tba;
   const solved = forceBreakdown(input, b, tba);
   if (!solved || tba <= EPSILON || solved.d <= EPSILON) return null;
 
@@ -215,6 +252,25 @@ export function solveEquilibrium3D(input: Equilibrium3DInput): Equilibrium3DResu
   const validationError = validate(input);
   if (validationError) {
     return { status: 'invalid-input', branches: [], nominal: null, message: validationError };
+  }
+
+  const geometry = geometryStatus(input);
+  if (geometry === 'no-solution') {
+    return {
+      status: 'no-solution',
+      branches: [],
+      nominal: null,
+      message: 'The support spheres are disjoint; no point B satisfies both cable lengths.',
+    };
+  }
+  if (geometry === 'degenerate') {
+    return {
+      status: 'numerical-failure',
+      branches: [],
+      nominal: null,
+      message:
+        'The support spheres are tangent or coincident; the equilibrium circle is degenerate.',
+    };
   }
 
   const samples: { theta: number; value: number | null }[] = [];

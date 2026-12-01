@@ -1,0 +1,12 @@
+.workspace-page { max-width: 1200px; margin: auto; }
+.eyebrow { color: var(--accent); letter-spacing: 2px; font-size: 12px; }
+.subtitle { color: var(--text-secondary); }
+.solver-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.panel { margin-top: 24px; padding: 24px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; }
+.panel h2 { margin-top: 0; color: var(--accent); }
+label { display: block; margin-top: 14px; color: var(--text-secondary); font-size: 13px; }
+input { width: 100%; padding: 10px; margin-top: 6px; background: var(--bg-panel); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; }
+.formula { padding: 12px; background: var(--bg-panel); color: var(--accent); font-family: monospace; }
+.status { color: #f87171; }.status.good { color: var(--success); }
+.links a { display: inline-block; margin-right: 20px; color: var(--accent); }
+@media (max-width: 800px) { .solver-grid { grid-template-columns: 1fr; } }

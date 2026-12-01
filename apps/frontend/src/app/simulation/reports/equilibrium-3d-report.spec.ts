@@ -34,6 +34,8 @@ describe('equilibrium 3D reports', () => {
     const text = createTiNspireEquilibrium3DCasText(setup);
     expect(text).toContain('eq1');
     expect(text).toContain('eq5');
+    expect(text).toContain('fBAX');
+    expect(text).toContain('solve(eq1 and eq2 and eq3 and eq4 and eq5');
     expect(text).toContain('x=0.4');
     expect(text).toContain('unverified');
   });

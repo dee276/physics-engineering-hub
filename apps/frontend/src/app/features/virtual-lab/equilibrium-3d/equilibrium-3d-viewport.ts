@@ -22,6 +22,7 @@ import { Vector3 } from '../../../simulation/math/vector3';
 export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('viewport') private viewport!: ElementRef<HTMLDivElement>;
   @Input() branch: Equilibrium3DBranch | null = null;
+  @Input() dPoint = new Vector3(0, 0, 1);
 
   private readonly group = new THREE.Group();
   private scene!: THREE.Scene;
@@ -107,7 +108,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.group.clear();
     if (!this.branch) return;
     const origin = new Vector3(0, 0, 0);
-    const d = new Vector3(0, 0, 1);
+    const d = this.dPoint;
     this.point(origin, 0xffffff);
     this.point(this.branch.b, 0xfbbf24);
     this.point(this.branch.c, 0x38bdf8);

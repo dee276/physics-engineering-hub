@@ -71,5 +71,23 @@ export function createTiNspireEquilibrium3DCasText(
   input: Equilibrium3DInput,
   guess = { x: 0.4, y: -0.5, z: 0.45, d: 1, tba: 10 },
 ): string {
-  return `Define eq1:=x^2+y^2+z^2-${input.ob ** 2}\nDefine eq2:=(x-${input.a.x})^2+(y-${input.a.y})^2+(z-${input.a.z})^2-${input.ba ** 2}\nDefine eq3:=x^2+y^2+(z-${input.dPoint.z})^2-d^2\nDefine eq4:=My(x,y,z,d,tba)\nDefine eq5:=Mz(x,y,z,d,tba)\nsolve(eq1 and eq2 and eq3 and eq4 and eq5,{x=${guess.x},y=${guess.y},z=${guess.z},d=${guess.d},tba=${guess.tba}})\n\n# Syntax is unverified on actual TI-Nspire hardware. My and Mz must be expanded from the documented vector equations.`;
+  const k = input.oc / input.ob;
+  const q = input.ruleCenterDistance / input.ob;
+  const a = input.a;
+  const d = input.dPoint;
+  return `Define eq1:=x^2+y^2+z^2-${input.ob ** 2}
+Define eq2:=(x-${a.x})^2+(y-${a.y})^2+(z-${a.z})^2-${input.ba ** 2}
+Define eq3:=(x-${d.x})^2+(y-${d.y})^2+(z-${d.z})^2-d^2
+Define fBAX:=tba*(${a.x}-x)/${input.ba}
+Define fBAY:=tba*(${a.y}-y)/${input.ba}
+Define fBAZ:=tba*(${a.z}-z)/${input.ba}
+Define fBDX:=${input.counterweight * input.gravity}*(${d.x}-x)/d
+Define fBDY:=${input.counterweight * input.gravity}*(${d.y}-y)/d
+Define fBDZ:=${input.counterweight * input.gravity}*(${d.z}-z)/d
+Define eq4:=z*(fBAX+fBDX)-x*(fBAZ+fBDZ)
+Define eq5:=x*(fBAY+fBDY)-y*(fBAX+fBDX)-${k * input.loadMass * input.gravity}*x-${q * input.ruleMass * input.gravity}*x
+solve(eq1 and eq2 and eq3 and eq4 and eq5,{x=${guess.x},y=${guess.y},z=${guess.z},d=${guess.d},tba=${guess.tba}})
+
+# The vector moment convention is M=B×(FBA+FBD)+C×FC+G×FG.
+# This text and TI-Nspire device syntax are unverified on actual hardware; no direct connection is claimed.`;
 }

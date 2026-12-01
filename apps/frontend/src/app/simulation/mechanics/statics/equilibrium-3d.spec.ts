@@ -44,6 +44,14 @@ describe('3D static equilibrium solver', () => {
     expect(invalid.status).toBe('invalid-input');
 
     const noSolution = solveEquilibrium3D({ ...nominal(0.5), a: new Vector3(0.1, 0, 0) });
-    expect(noSolution.status).toBe('numerical-failure');
+    expect(noSolution.status).toBe('no-solution');
+    expect(solveEquilibrium3D({ ...nominal(0.5), oc: 0.81 }).status).toBe('invalid-input');
+  });
+
+  it('classifies tangent sphere geometry as degenerate', () => {
+    const tangent = solveEquilibrium3D({ ...nominal(0.5), a: new Vector3(1.4, 0, 0) });
+
+    expect(tangent.status).toBe('numerical-failure');
+    expect(tangent.message).toContain('tangent');
   });
 });

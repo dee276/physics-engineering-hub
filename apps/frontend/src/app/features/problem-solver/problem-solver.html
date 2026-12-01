@@ -1,1 +1,58 @@
-<p>problem-solver works!</p>
+<section class="workspace-page">
+  <p class="eyebrow">ENGINEERING WORKSPACE</p>
+  <h1>Problem Solver</h1>
+  <p class="subtitle">
+    A guided calculator for vectors, free-body resultants, moments, and introductory dynamics.
+  </p>
+  <div class="solver-grid">
+    <section class="panel">
+      <h2>Force and moment walkthrough</h2>
+      <label for="fx">Force Fx (N)</label><input id="fx" type="number" [(ngModel)]="fx" />
+      <label for="fy">Force Fy (N)</label><input id="fy" type="number" [(ngModel)]="fy" />
+      <label for="px">Application x (m)</label><input id="px" type="number" [(ngModel)]="pointX" />
+      <label for="py">Application y (m)</label><input id="py" type="number" [(ngModel)]="pointY" />
+      <label for="about-x">Moment point x (m)</label
+      ><input id="about-x" type="number" [(ngModel)]="aboutX" />
+      <label for="about-y">Moment point y (m)</label
+      ><input id="about-y" type="number" [(ngModel)]="aboutY" />
+      <p class="formula">
+        ΣF = ({{ resultant.x.toFixed(3) }}, {{ resultant.y.toFixed(3) }},
+        {{ resultant.z.toFixed(3) }}) N
+      </p>
+      <p class="formula">
+        ΣM = ({{ moment.x.toFixed(3) }}, {{ moment.y.toFixed(3) }}, {{ moment.z.toFixed(3) }}) N·m
+      </p>
+      <p class="status" [class.good]="isEquilibrium">
+        {{ isEquilibrium ? '2D equilibrium' : 'Unbalanced' }}
+      </p>
+      <h3>Derivation</h3>
+      <ol>
+        <li>Resolve each force into x/y/z components.</li>
+        <li>Add matching components to obtain the resultant.</li>
+        <li>Use r × F about the selected point for the moment.</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <h2>Bounded dynamics tools</h2>
+      <label for="velocity">Initial velocity (m/s)</label
+      ><input id="velocity" type="number" [(ngModel)]="initialVelocity" />
+      <label for="acceleration">Constant acceleration (m/s²)</label
+      ><input id="acceleration" type="number" [(ngModel)]="acceleration" />
+      <label for="time">Time (s)</label><input id="time" type="number" min="0" [(ngModel)]="time" />
+      <p class="formula">v = {{ dynamics.finalVelocity.toFixed(3) }} m/s</p>
+      <p class="formula">Δx = {{ dynamics.displacement.toFixed(3) }} m</p>
+      <label for="mass">Mass (kg)</label
+      ><input id="mass" type="number" min="0.001" [(ngModel)]="mass" />
+      <p class="formula">
+        F = ma = ({{ newtonForce.x.toFixed(3) }}, {{ newtonForce.y.toFixed(3) }},
+        {{ newtonForce.z.toFixed(3) }}) N
+      </p>
+      <p>Assumptions: constant acceleration, SI units, and point-mass Newtonian mechanics.</p>
+    </section>
+  </div>
+  <section class="panel links">
+    <h2>Continue with a laboratory</h2>
+    <a routerLink="/virtual-lab/equilibrium-2d">2D equilibrium</a
+    ><a routerLink="/virtual-lab/equilibrium-3d">3D equilibrium</a>
+  </section>
+</section>

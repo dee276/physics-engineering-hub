@@ -29,6 +29,9 @@ export class Equilibrium3D {
   ax = 0.8;
   ay = 0.05;
   az = 0.24;
+  dx = 0;
+  dy = 0;
+  dz = 1;
   ob = 0.8;
   ba = 0.6;
   oc = 0.5;
@@ -41,6 +44,7 @@ export class Equilibrium3D {
   counterweight = 0.5;
   readonly counterweights = [0.5, 0.7, 0.9];
   sensitivityParameter: SensitivityParameter = 'ba';
+  selectedBranchIndex = 0;
   measurements: Record<number, number | null> = { 0.5: null, 0.7: null, 0.9: null };
   private readonly store = new Equilibrium3DMeasurementStore();
   private activeKey = '';
@@ -52,7 +56,7 @@ export class Equilibrium3D {
   get input(): Equilibrium3DInput {
     return {
       a: new Vector3(this.ax, this.ay, this.az),
-      dPoint: new Vector3(0, 0, 1),
+      dPoint: new Vector3(this.dx, this.dy, this.dz),
       ob: this.ob,
       ba: this.ba,
       oc: this.oc,
@@ -76,7 +80,12 @@ export class Equilibrium3D {
     return this.solve();
   }
   get branch() {
-    return this.current.nominal;
+    const result = this.current;
+    return result.branches[this.selectedBranchIndex] ?? result.nominal;
+  }
+
+  selectBranch(index: number): void {
+    this.selectedBranchIndex = Math.max(0, Math.floor(index));
   }
   get inputError(): string | null {
     return this.current.status === 'invalid-input' ? this.current.message : null;
@@ -87,6 +96,9 @@ export class Equilibrium3D {
       aX: this.ax,
       aY: this.ay,
       aZ: this.az,
+      dX: this.dx,
+      dY: this.dy,
+      dZ: this.dz,
       ob: this.ob,
       ba: this.ba,
       oc: this.oc,
@@ -187,6 +199,9 @@ export class Equilibrium3D {
     this.ax = 0.8;
     this.ay = 0.05;
     this.az = 0.24;
+    this.dx = 0;
+    this.dy = 0;
+    this.dz = 1;
     this.ob = 0.8;
     this.ba = 0.6;
     this.oc = 0.5;
@@ -198,6 +213,7 @@ export class Equilibrium3D {
     this.counterweightHanger = false;
     this.counterweight = 0.5;
     this.sensitivityParameter = 'ba';
+    this.selectedBranchIndex = 0;
     this.clearMeasurements();
     this.loadMeasurements();
   }

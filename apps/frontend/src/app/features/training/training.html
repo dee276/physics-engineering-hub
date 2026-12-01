@@ -1,1 +1,13 @@
-<p>training works!</p>
+<section class="training-page">
+  <p class="eyebrow">TRAINING CENTER</p>
+  <h1>Statics and dynamics practice</h1>
+  <section class="panel">
+    <p>Question {{ index + 1 }} of {{ questions.length }}</p>
+    <h2>{{ current.prompt }}</h2>
+    @for (option of current.options; track option) {
+      <button [class.selected]="selected === option" (click)="answer(option)">{{ option }}</button>
+    }
+    <p class="feedback" role="status">{{ feedback }}</p>
+    <button (click)="next()">Next question</button>
+  </section>
+</section>

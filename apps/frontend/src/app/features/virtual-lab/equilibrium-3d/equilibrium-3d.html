@@ -19,7 +19,7 @@
   <div class="experiment-layout">
     <section class="panel simulation-panel">
       <h2>Three-dimensional apparatus</h2>
-      <app-equilibrium-3d-viewport [branch]="branch" />
+      <app-equilibrium-3d-viewport [branch]="branch" [dPoint]="input.dPoint" />
       <p class="legend">O support · B ring · A and D cable anchors · C load · G rule center</p>
     </section>
 
@@ -35,6 +35,71 @@
           <option [ngValue]="value">{{ value }} kg</option>
         }
       </select>
+
+      <fieldset>
+        <legend>Anchor A (m)</legend>
+        <label for="ax">A x</label
+        ><input
+          id="ax"
+          type="number"
+          step="0.01"
+          [(ngModel)]="ax"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="ay">A y</label
+        ><input
+          id="ay"
+          type="number"
+          step="0.01"
+          [(ngModel)]="ay"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="az">A z</label
+        ><input
+          id="az"
+          type="number"
+          step="0.01"
+          [(ngModel)]="az"
+          (ngModelChange)="refreshSetup()"
+        />
+      </fieldset>
+      <fieldset>
+        <legend>Anchor D (m)</legend>
+        <label for="dx">D x</label
+        ><input
+          id="dx"
+          type="number"
+          step="0.01"
+          [(ngModel)]="dx"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="dy">D y</label
+        ><input
+          id="dy"
+          type="number"
+          step="0.01"
+          [(ngModel)]="dy"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="dz">D z</label
+        ><input
+          id="dz"
+          type="number"
+          step="0.01"
+          [(ngModel)]="dz"
+          (ngModelChange)="refreshSetup()"
+        />
+      </fieldset>
+      <label for="ob">OB distance: {{ ob.toFixed(3) }} m</label>
+      <input
+        id="ob"
+        type="range"
+        min="0.3"
+        max="1.2"
+        step="0.005"
+        [(ngModel)]="ob"
+        (ngModelChange)="refreshSetup()"
+      />
 
       <label for="ba">BA cable: {{ ba.toFixed(3) }} m</label>
       <input
@@ -107,6 +172,16 @@
     </section>
     <section class="panel">
       <h2>Force and moment breakdown</h2>
+      @if (current.branches.length > 1) {
+        <label for="branch">Admissible branch</label>
+        <select id="branch" [ngModel]="selectedBranchIndex" (ngModelChange)="selectBranch(+$event)">
+          @for (candidate of current.branches; track $index) {
+            <option [ngValue]="$index">
+              Branch {{ $index + 1 }} (h={{ candidate.height.toFixed(4) }} m)
+            </option>
+          }
+        </select>
+      }
       <table>
         <thead>
           <tr>
@@ -145,8 +220,7 @@
     </section>
   } @else {
     <section class="panel error-message" role="alert">
-      <strong>{{ current.status }}</strong
-      >: {{ current.message }}
+      <strong>{{ current.status }}</strong>: {{ current.message }}
     </section>
   }
 
