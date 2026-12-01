@@ -2,46 +2,68 @@
 
 ## Architecture
 
-The V1 application is a standalone Angular/TypeScript frontend in `apps/frontend`. Routes and
-feature screens live under `src/app/features`; reusable layout and visual components live under
-`src/app/layout` and `src/app/shared`. Scientific domain code belongs under `src/app/simulation`
-and must remain independent of Angular and Three.js where practical.
+V1 is a standalone Angular/TypeScript frontend in `apps/frontend`. Routes and feature screens live
+under `src/app/features`; reusable layout and visual components live under `src/app/layout` and
+`src/app/shared`. Scientific domain code belongs under `src/app/simulation` and remains independent
+of Angular and Three.js where practical.
 
-The current implemented vertical slice is the ING150 2D static-equilibrium laboratory. It uses
-an SVG apparatus and free-body diagram, a typed vector/force foundation, and a deterministic
-equilibrium solver. The Three.js viewport currently supports generic 3D force visualization; it
-is not a 3D statics solver.
+The implemented slice includes the ING150-inspired 2D three-force laboratory, a generic but tested
+3D statics solver and visualization, guided problem-solving tools, local reports, training,
+concepts, settings, and deterministic TI-Nspire CAS scaffolding.
+
+## Development commands
+
+```bash
+cd apps/frontend
+npm ci
+npm start
+npm run build
+npm test -- --watch=false --browsers=ChromeHeadless
+```
+
+CI runs the production build and headless tests. Karma may need permission to bind port 9876.
 
 ## Design conventions
 
 - Preserve the dark scientific UI, standalone Angular components, strict TypeScript, SCSS, and
   reusable simulation modules.
-- Keep equations in framework-independent TypeScript and cover them with focused tests before
-  connecting UI behavior.
-- Show units beside inputs and outputs. Use explicit labels and accessible status/error text.
+- Keep equations framework-independent and cover them with focused tests before connecting UI
+  behavior.
+- Show units beside inputs and outputs; use explicit labels and accessible status/error text.
 - Keep theoretical results separate from user-entered measurements. Never fabricate observations,
   uncertainty, calibration, or hardware connectivity.
-- Treat local storage as optional: browser storage failures must not prevent the laboratory from
-  running.
+- Treat local storage as optional: browser storage failures must not prevent a laboratory running.
 - Do not add dependencies when platform APIs and existing utilities are sufficient.
 
 ## Scientific assumptions and limits
 
-The existing 2D solver models an idealized three-force equilibrium. The hanger-mass convention is
-provisional and must be checked against the original ING150 protocol. The repository does not yet
-contain that protocol, uncertainty/instrument-resolution data, or a validated 3D apparatus model.
-Do not change equations or claim experimental validity without domain-owner review.
+The 2D solver models idealized three-force equilibrium. Its hanger-mass option is provisional and
+must be checked against the original ING150 protocol. The 3D solver constrains point B to the
+intersection of two spheres and samples an angular equilibrium residual. It reports sampled-search
+failure separately from geometric no-solution; finite sampling can miss tangential roots. Neither
+solver claims physical apparatus validation or device connectivity. No original course PDF is kept
+in this repository.
 
-## Roadmap and acceptance criteria
+## Infrastructure
 
-1. Keep CI green with meaningful shell, domain, storage, and report tests.
-2. Validate and document the 2D protocol, assumptions, units, and sign conventions.
-3. Complete the 2D measurement/report workflow without unsupported uncertainty claims.
-4. Build a tested, framework-independent 3D statics domain model before rendering protocol-specific
-   UI.
-5. Add scoped problem-solving, reports, and deterministic TI-Nspire command export; do not claim
-   hardware connectivity.
-6. Validate Docker/Terraform locally and document the required tooling.
+`compose.yaml` and `infrastructure/docker/` provide a local Docker/NGINX build and serve path.
+`infrastructure/terraform/environments/local/` describes a local Docker-provider deployment. Run
+`docker compose build`, `docker compose up -d`, `terraform fmt -check`, `terraform init`,
+`terraform validate`, and `terraform plan` only when the required local tools and Docker daemon are
+available. Never apply or deploy without explicit approval.
 
-The README describes future Python/FastAPI, scientific Python, and C++/WASM possibilities. Those
-components are not present in this checkout and must not be represented as implemented.
+## Release checklist
+
+1. Run the production build, full headless tests, and browser smoke checks.
+2. Verify 2D protocol metadata, hanger convention, units, sign conventions, and report exports.
+3. Verify 3D independent-reference values, lengths, force/moment residuals, branch selection, and
+   report/TI equation consistency.
+4. Inspect npm audit output without forced upgrades; record unresolved risks.
+5. Validate Docker/Terraform where available and record unavailable runtime prerequisites.
+6. Obtain architect review and product-owner approval before merge, tag, or deployment.
+
+## Roadmap
+
+Advanced dynamics and kinematics, richer scientific analysis, a reviewed backend/API, and hardware
+integration remain future work. Python/FastAPI, NumPy/SciPy/SymPy, C++/WASM, and hardware services
+are not present in this checkout and must not be represented as implemented.

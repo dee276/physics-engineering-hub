@@ -14,18 +14,42 @@ const nominal = (counterweight: number): Equilibrium3DInput => ({
   ruleCenterDistance: 0.4,
 });
 
+// Independent reference values generated from a separate sphere-intersection and
+// scalar moment-root calculation. They are intentionally not read from the solver.
+const referenceBranches = new Map([
+  [0.5, { b: [0.4326567377, -0.2022031392, 0.6418115282], d: 0.5969731514, tba: 5.2072290459 }],
+  [0.7, { b: [0.4208132594, -0.13393296, 0.6670668355], d: 0.5530518322, tba: 7.2459753499 }],
+  [0.9, { b: [0.4156558466, -0.0971734596, 0.6765999822], d: 0.5355371467, tba: 9.3122395431 }],
+]);
+
 describe('3D static equilibrium solver', () => {
   it('solves the independently specified nominal geometries', () => {
     for (const counterweight of [0.5, 0.7, 0.9]) {
       const result = solveEquilibrium3D(nominal(counterweight));
+      const reference = referenceBranches.get(counterweight);
+      const branch = result.nominal;
 
       expect(result.status).toBe('solved');
+      expect(branch).not.toBeNull();
+      if (!branch || !reference) throw new Error('Expected independent nominal reference branch.');
       expect(result.branches.length).toBeGreaterThan(0);
-      expect(result.nominal?.b.y).toBeLessThan(0);
-      expect(result.nominal?.d).toBeGreaterThan(0);
-      expect(result.nominal?.tba).toBeGreaterThan(0);
-      expect(result.nominal?.moment.magnitude()).toBeLessThan(1e-6);
-      expect(result.nominal?.reaction.magnitude()).toBeGreaterThan(0);
+      expect(branch?.b.y).toBeLessThan(0);
+      expect(branch?.d).toBeGreaterThan(0);
+      expect(branch?.tba).toBeGreaterThan(0);
+      expect(branch?.moment.magnitude()).toBeLessThan(1e-6);
+      expect(branch?.reaction.magnitude()).toBeGreaterThan(0);
+      expect(branch.b.x).toBeCloseTo(reference.b[0], 6);
+      expect(branch.b.y).toBeCloseTo(reference.b[1], 6);
+      expect(branch.b.z).toBeCloseTo(reference.b[2], 6);
+      expect(branch.d).toBeCloseTo(reference.d, 6);
+      expect(branch.tba).toBeCloseTo(reference.tba, 6);
+      expect(
+        branch?.forces.fba
+          .add(branch.forces.fbd)
+          .add(branch.forces.fc)
+          .add(branch.forces.fg)
+          .magnitude(),
+      ).toBeCloseTo(branch.reaction.magnitude(), 10);
     }
   });
 
@@ -46,6 +70,13 @@ describe('3D static equilibrium solver', () => {
     const noSolution = solveEquilibrium3D({ ...nominal(0.5), a: new Vector3(0.1, 0, 0) });
     expect(noSolution.status).toBe('no-solution');
     expect(solveEquilibrium3D({ ...nominal(0.5), oc: 0.81 }).status).toBe('invalid-input');
+  });
+
+  it('does not label a finite sampled-search miss as a proven no-solution', () => {
+    const result = solveEquilibrium3D({ ...nominal(0.5), counterweight: 5 });
+
+    expect(result.status).toBe('sampled-search-failure');
+    expect(result.message).toContain('not a proof of no solution');
   });
 
   it('classifies tangent sphere geometry as degenerate', () => {

@@ -1,50 +1,81 @@
-cat > README.md <<'EOF'
-
 # Physics Engineering Hub
 
-An interactive scientific computing and engineering
-platform for physics education, simulation,
-visualization and problem solving.
+Physics Engineering Hub V1 is a standalone Angular/TypeScript learning application for
+deterministic statics calculations and transparent laboratory reporting. It preserves the dark
+scientific interface while keeping equations in framework-independent modules.
 
-## Core features
+## Implemented V1 features
 
-- Interactive 2D and 3D physics laboratories
-- Step-by-step problem solving
-- Free-body diagram visualization
-- Scientific computing engines
-- TI-Nspire calculator integration
-- Experimental data analysis
+- ING150-inspired 2D three-force equilibrium laboratory with SVG apparatus, free-body diagram,
+  SI units, hanger-convention toggle, local measurements, and CSV report export.
+- Framework-independent 3D equilibrium model with sphere-constrained geometry, admissible branch
+  selection, force/moment residuals, independent load and counterweight hanger controls, report
+  export, and TI-Nspire CAS scaffolding.
+- Guided problem-solving tools for resultant force, moment, 2D equilibrium, constant acceleration,
+  and Newton's second law.
+- Concepts, training, settings, sandbox, report catalog, and TI-Nspire screens with browser-safe
+  local persistence. Storage failures do not prevent the laboratories from running.
+- Lazy-loaded 2D/3D laboratory routes so the initial bundle does not include Three.js laboratory
+  code.
 
-## Current technology stack
+## Run locally
 
-- Angular and TypeScript
-- Three.js (current generic 3D viewport)
-- SCSS and Angular Router/Forms
-- Docker and Docker Compose (configuration present; runtime requires Docker)
-- Terraform with the Docker provider (local configuration)
-- GitHub Actions
+```bash
+cd apps/frontend
+npm ci
+npm start
+```
 
-### Future stack, not currently implemented
+Open `http://localhost:4200/`. Production validation uses:
 
-Python/FastAPI, NumPy/SciPy/SymPy, and C++/WebAssembly are roadmap options only. Do not assume
-backend services or native/WASM computation exist until they are added and tested.
+```bash
+npm run build
+npm test -- --watch=false --browsers=ChromeHeadless
+```
 
-## Documentation
+The Karma command needs permission to bind local port 9876 in restricted environments.
 
-- Contributor architecture and scientific constraints: [AGENTS.md](AGENTS.md)
-- Frontend commands and Angular notes: [apps/frontend/README.md](apps/frontend/README.md)
+## Scientific boundaries
 
-## Roadmap
+The 2D and 3D engines are theoretical, deterministic models. They do not claim physical
+validation, instrument uncertainty, calibration, hardware connectivity, or automatic observation
+capture. The 2D hanger mass is an explicit provisional convention pending confirmation against the
+original ING150 protocol. The 3D solver uses finite angular sampling; a valid geometry with no
+sampled sign change is reported as `sampled-search-failure`, not as a proof of no solution, because
+tangential roots can be missed. The TI-Nspire output is an unverified copyable CAS scaffold.
 
-- V1.0: Statics laboratory
-- V2.0: Dynamics and kinematics
-- V3.0: Waves and vibrations
-- V4.0: Electromagnetism
-- V5.0: Thermodynamics and fluid mechanics
-- V6.0: Astrophysics
-- V7.0: Modern and quantum physics
+## Infrastructure validation
 
-## Status
+The repository includes a Docker/NGINX production image and a local Terraform Docker-provider
+configuration. These are local validation aids only:
 
-Under active development.
-EOF
+```bash
+docker compose build
+docker compose up -d
+cd infrastructure/terraform/environments/local
+terraform fmt -check
+terraform init
+terraform validate
+terraform plan
+```
+
+Do not run `terraform apply`, deploy, or publish an image without approval. Runtime validation is
+environment-dependent when Docker or the Docker daemon is unavailable.
+
+## Release checklist
+
+- [ ] Architect review and product-owner approval.
+- [ ] Production build, full headless test suite, and GitHub Actions CI green.
+- [ ] Browser smoke test of navigation, 2D/3D controls, branch selection, persistence, exports,
+      TI copy, training, settings, and responsive layout.
+- [ ] Docker and Terraform checks run in an environment with the required daemons/providers.
+- [ ] No merge, tag, deployment, physical-validation claim, or hardware-connectivity claim.
+
+## Documentation and roadmap
+
+- [AGENTS.md](AGENTS.md) contains architecture, contribution, and scientific constraints.
+- [apps/frontend/README.md](apps/frontend/README.md) contains frontend commands and test scope.
+
+Future work includes advanced dynamics, a reviewed backend/API, richer scientific analysis, and
+hardware integrations. Python/FastAPI, NumPy/SciPy/SymPy, C++/WASM, and device connectivity are
+roadmap options, not implemented V1 components.

@@ -35,7 +35,8 @@ export interface Equilibrium3DBranch {
 }
 
 export interface Equilibrium3DResult {
-  status: 'solved' | 'no-solution' | 'invalid-input' | 'numerical-failure';
+  status:
+    'solved' | 'no-solution' | 'invalid-input' | 'numerical-failure' | 'sampled-search-failure';
   branches: readonly Equilibrium3DBranch[];
   nominal: Equilibrium3DBranch | null;
   message: string;
@@ -132,14 +133,16 @@ function tensionProjection(
   return { tba, residual: fixedMoment.add(momentPerTba.scale(tba)) };
 }
 
-function signedCrossResidual(fixedMoment: Vector3, momentPerTba: Vector3): number | null {
+function signedCrossResidual(
+  fixedMoment: Vector3,
+  momentPerTba: Vector3,
+  b: Vector3,
+): number | null {
+  const bMagnitude = b.magnitude();
+  if (bMagnitude <= EPSILON) return null;
   const cross = fixedMoment.cross(momentPerTba);
-  const components = [cross.x, cross.y, cross.z];
-  const index = components.reduce(
-    (best, value, current) => (Math.abs(value) > Math.abs(components[best]) ? current : best),
-    0,
-  );
-  return Number.isFinite(components[index]) ? components[index] : null;
+  const signedScalar = cross.dot(b.scale(1 / bMagnitude));
+  return Number.isFinite(signedScalar) ? signedScalar : null;
 }
 
 function forceBreakdown(
@@ -178,6 +181,7 @@ function residualAtTheta(input: Equilibrium3DInput, theta: number): number | nul
   return signedCrossResidual(
     fixedBreakdown.moment,
     unitBreakdown.moment.subtract(fixedBreakdown.moment),
+    b,
   );
 }
 
@@ -297,11 +301,11 @@ export function solveEquilibrium3D(input: Equilibrium3DInput): Equilibrium3DResu
   if (branches.length === 0) {
     const hasGeometry = samples.some((sample) => sample.value !== null);
     return {
-      status: hasGeometry ? 'no-solution' : 'numerical-failure',
+      status: hasGeometry ? 'sampled-search-failure' : 'numerical-failure',
       branches: [],
       nominal: null,
       message: hasGeometry
-        ? 'No admissible positive-tension branch satisfies all moment components.'
+        ? 'No sampled sign change produced an admissible positive-tension branch. Tangential roots can be missed by this finite angular search; this is not a proof of no solution.'
         : 'The geometry could not be parameterized or evaluated reliably.',
     };
   }
