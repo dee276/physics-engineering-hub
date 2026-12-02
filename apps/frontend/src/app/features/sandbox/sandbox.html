@@ -27,6 +27,13 @@
           />
 
           <span>{{ pointA[axis] }}</span>
+          <input
+            type="number"
+            step="0.5"
+            [attr.aria-label]="'Point A ' + axis.toUpperCase() + ' in metres'"
+            [ngModel]="pointA[axis]"
+            (ngModelChange)="updatePoint('A', axis, +$event)"
+          />
         </label>
       }
 
@@ -46,6 +53,13 @@
           />
 
           <span>{{ pointB[axis] }}</span>
+          <input
+            type="number"
+            step="0.5"
+            [attr.aria-label]="'Point B ' + axis.toUpperCase() + ' in metres'"
+            [ngModel]="pointB[axis]"
+            (ngModelChange)="updatePoint('B', axis, +$event)"
+          />
         </label>
       }
 
@@ -62,6 +76,14 @@
         />
 
         <span>{{ forceMagnitude }} N</span>
+        <input
+          type="number"
+          min="0"
+          max="200"
+          step="5"
+          aria-label="Force magnitude in newtons"
+          [(ngModel)]="forceMagnitude"
+        />
       </label>
 
       <button (click)="reset()">Reset simulation</button>
@@ -104,6 +126,14 @@
         {{ moment?.magnitude()?.toFixed(3) ?? 'Undefined' }}
       </strong>
     </article>
+  </section>
+
+  <section class="panel equations">
+    <h2>Worked vector equations</h2>
+    <p>AB = B − A = {{ format(vectorAB) }} m</p>
+    <p>uAB = AB / |AB| = {{ format(unitVector) }}</p>
+    <p>F = {{ forceMagnitude }} N × uAB = {{ format(force?.components ?? null) }} N</p>
+    <p>M₀ = rA × F = {{ format(moment) }} N·m</p>
   </section>
 
   @if (!unitVector) {

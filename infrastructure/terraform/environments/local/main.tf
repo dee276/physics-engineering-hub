@@ -19,7 +19,7 @@ resource "docker_container" "frontend" {
   image = data.docker_image.frontend.id
 
   ports {
-    internal = 80
+    internal = 8080
     external = var.frontend_port
     ip       = "127.0.0.1"
   }

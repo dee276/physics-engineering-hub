@@ -1,0 +1,329 @@
+<section class="laboratory">
+  <p class="eyebrow">ING150 / VIRTUAL LABORATORY</p>
+  <h1>3D Static Equilibrium</h1>
+  <p class="subtitle">Spatial cables, loads, moments, branches, and support reaction.</p>
+
+  <section class="panel assumptions">
+    <h2>Protocol assumptions</h2>
+    <p>
+      O=(0,0,0), A=(0.8,0.05,0.24), D=(0,0,1), |BA|=0.6 m, |OB|=0.8 m, |OC|=0.5 m. The rule center
+      is exposed as a parameter because its exact location is not specified.
+    </p>
+    <p>
+      The model checks all moment components and reports every positive-tension branch. The 0.05 kg
+      hanger convention is provisional; load and counterweight hangers are controlled independently.
+      Measurements are observations only: no uncertainty is inferred.
+    </p>
+  </section>
+
+  <div class="experiment-layout">
+    <section class="panel simulation-panel">
+      <h2>Three-dimensional apparatus</h2>
+      <app-equilibrium-3d-viewport [branch]="branch" [aPoint]="input.a" [dPoint]="input.dPoint" />
+      <p class="legend">O support · B ring · A and D cable anchors · C load · G rule center</p>
+    </section>
+
+    <aside class="panel controls">
+      <h2>Geometry and masses</h2>
+      @if (inputError; as error) {
+        <p class="error-message" role="alert">{{ error }}</p>
+      }
+
+      <label for="counterweight">Counterweight (kg)</label>
+      <select id="counterweight" [(ngModel)]="counterweight" (ngModelChange)="refreshSetup()">
+        @for (value of counterweights; track value) {
+          <option [ngValue]="value">{{ value }} kg</option>
+        }
+      </select>
+
+      <fieldset>
+        <legend>Anchor A (m)</legend>
+        <label for="ax">A x</label
+        ><input
+          id="ax"
+          type="number"
+          step="0.01"
+          [(ngModel)]="ax"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="ay">A y</label
+        ><input
+          id="ay"
+          type="number"
+          step="0.01"
+          [(ngModel)]="ay"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="az">A z</label
+        ><input
+          id="az"
+          type="number"
+          step="0.01"
+          [(ngModel)]="az"
+          (ngModelChange)="refreshSetup()"
+        />
+      </fieldset>
+      <fieldset>
+        <legend>Anchor D (m)</legend>
+        <label for="dx">D x</label
+        ><input
+          id="dx"
+          type="number"
+          step="0.01"
+          [(ngModel)]="dx"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="dy">D y</label
+        ><input
+          id="dy"
+          type="number"
+          step="0.01"
+          [(ngModel)]="dy"
+          (ngModelChange)="refreshSetup()"
+        />
+        <label for="dz">D z</label
+        ><input
+          id="dz"
+          type="number"
+          step="0.01"
+          [(ngModel)]="dz"
+          (ngModelChange)="refreshSetup()"
+        />
+      </fieldset>
+      <label for="ob">OB distance: {{ ob.toFixed(3) }} m</label>
+      <input
+        id="ob"
+        type="range"
+        min="0.3"
+        max="1.2"
+        step="0.005"
+        [(ngModel)]="ob"
+        (ngModelChange)="refreshSetup()"
+      />
+
+      <label for="ba">BA cable: {{ ba.toFixed(3) }} m</label>
+      <input
+        id="ba"
+        type="range"
+        min="0.4"
+        max="0.75"
+        step="0.005"
+        [(ngModel)]="ba"
+        (ngModelChange)="refreshSetup()"
+      />
+      <label for="oc">OC position: {{ oc.toFixed(3) }} m</label>
+      <input
+        id="oc"
+        type="range"
+        min="0.2"
+        max="0.75"
+        step="0.005"
+        [(ngModel)]="oc"
+        (ngModelChange)="refreshSetup()"
+      />
+      <label for="rule-center">Rule center distance: {{ ruleCenterDistance.toFixed(3) }} m</label>
+      <input
+        id="rule-center"
+        type="range"
+        min="0.1"
+        max="0.8"
+        step="0.005"
+        [(ngModel)]="ruleCenterDistance"
+        (ngModelChange)="refreshSetup()"
+      />
+
+      <label class="checkbox-control"
+        ><input type="checkbox" [(ngModel)]="loadHanger" (ngModelChange)="refreshSetup()" /> Include
+        load hanger (0.05 kg)</label
+      >
+      <label class="checkbox-control"
+        ><input
+          type="checkbox"
+          [(ngModel)]="counterweightHanger"
+          (ngModelChange)="refreshSetup()"
+        />
+        Include counterweight hanger (0.05 kg)</label
+      >
+      <button type="button" (click)="reset()">Reset apparatus</button>
+    </aside>
+  </div>
+
+  @if (current.status === 'solved' && branch; as selected) {
+    <section class="results-grid">
+      <article>
+        <span>Height |yB|</span><strong>{{ selected.height.toFixed(4) }} m</strong>
+      </article>
+      <article>
+        <span>BA tension</span><strong>{{ selected.tba.toFixed(3) }} N</strong>
+      </article>
+      <article>
+        <span>BD length</span><strong>{{ selected.d.toFixed(4) }} m</strong>
+      </article>
+      <article>
+        <span>Moment residual</span><strong>{{ selected.residual.toExponential(2) }} N·m</strong>
+      </article>
+      <article>
+        <span>Reaction</span
+        ><strong
+          >({{ selected.reaction.x.toFixed(3) }}, {{ selected.reaction.y.toFixed(3) }},
+          {{ selected.reaction.z.toFixed(3) }}) N</strong
+        >
+      </article>
+      <article>
+        <span>Point B coordinates</span>
+        <strong
+          >({{ selected.b.x.toFixed(4) }}, {{ selected.b.y.toFixed(4) }},
+          {{ selected.b.z.toFixed(4) }}) m</strong
+        >
+      </article>
+    </section>
+    <section class="panel equations">
+      <h2>Worked equations</h2>
+      <p>|OB| = {{ selected.b.magnitude().toFixed(6) }} m (target {{ input.ob.toFixed(3) }} m)</p>
+      <p>
+        |AB| = {{ selected.b.subtract(input.a).magnitude().toFixed(6) }} m (target
+        {{ input.ba.toFixed(3) }} m)
+      </p>
+      <p>|DB| = {{ selected.d.toFixed(6) }} m; TBA = {{ selected.tba.toFixed(6) }} N</p>
+      <p>ΣF = FBA + FBD + FC + FG + RO = (0, 0, 0) N</p>
+      <p>ΣM₀ = B×(FBA + FBD) + C×FC + G×FG = {{ selected.residual.toExponential(3) }} N·m</p>
+    </section>
+    <section class="panel">
+      <h2>Force and moment breakdown</h2>
+      @if (current.branches.length > 1) {
+        <label for="branch">Admissible branch</label>
+        <select id="branch" [ngModel]="selectedBranchIndex" (ngModelChange)="selectBranch(+$event)">
+          @for (candidate of current.branches; track $index) {
+            <option [ngValue]="$index">
+              Branch {{ $index + 1 }} (h={{ candidate.height.toFixed(4) }} m)
+            </option>
+          }
+        </select>
+      }
+      <table>
+        <thead>
+          <tr>
+            <th>Quantity</th>
+            <th>X</th>
+            <th>Y</th>
+            <th>Z</th>
+            <th>Magnitude</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (
+            item of [
+              { name: 'FBA', value: selected.forces.fba },
+              { name: 'FBD', value: selected.forces.fbd },
+              { name: 'FC', value: selected.forces.fc },
+              { name: 'FG', value: selected.forces.fg },
+              { name: 'Moment O', value: selected.moment },
+              { name: 'Reaction O', value: selected.reaction },
+            ];
+            track item.name
+          ) {
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ item.value.x.toFixed(3) }}</td>
+              <td>{{ item.value.y.toFixed(3) }}</td>
+              <td>{{ item.value.z.toFixed(3) }}</td>
+              <td>{{ item.value.magnitude().toFixed(3) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="branch-note">
+        {{ current.message }} All three moment components are checked before a branch is accepted.
+      </p>
+    </section>
+  } @else {
+    <section class="panel error-message" role="alert">
+      <strong>{{ current.status }}</strong>: {{ current.message }}
+    </section>
+  }
+
+  <section class="panel">
+    <h2>Theoretical results and measurements</h2>
+    <p>
+      Measured heights are stored by the complete apparatus setup and counterweight. Units are
+      metres.
+    </p>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Counterweight (kg)</th>
+            <th>Height (m)</th>
+            <th>Branches</th>
+            <th>Residual (N·m)</th>
+            <th>Measured height (m)</th>
+            <th>Absolute error (m)</th>
+            <th>Relative error (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.counterweight) {
+            <tr>
+              <td>{{ row.counterweight }}</td>
+              <td>{{ row.theoretical?.toFixed(4) ?? '—' }}</td>
+              <td>{{ row.result.branches.length }}</td>
+              <td>{{ row.result.nominal?.residual?.toExponential(2) ?? '—' }}</td>
+              <td>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.001"
+                  [attr.aria-label]="'Measured height for ' + row.counterweight + ' kg (m)'"
+                  [ngModel]="row.measured"
+                  (ngModelChange)="setMeasurement(row.counterweight, $event)"
+                />
+              </td>
+              <td>{{ row.absoluteError?.toFixed(4) ?? '—' }}</td>
+              <td>{{ row.relativeError?.toFixed(2) ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button type="button" (click)="clearMeasurements()">Clear measurements</button>
+    <button type="button" (click)="downloadCsv()">Download deterministic CSV</button>
+  </section>
+
+  <section class="panel">
+    <h2>Sensitivity analysis</h2>
+    <label for="sensitivity">Parameter (±5%)</label>
+    <select id="sensitivity" [(ngModel)]="sensitivityParameter">
+      <option value="ba">BA cable</option>
+      <option value="oc">OC position</option>
+      <option value="ruleCenterDistance">Rule center distance</option>
+    </select>
+    <table>
+      <thead>
+        <tr>
+          <th>Variation</th>
+          <th>Height (m)</th>
+          <th>Change (%)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of sensitivityResults; track row.variation) {
+          <tr>
+            <td>{{ row.variation }}%</td>
+            <td>{{ row.height?.toFixed(4) ?? '—' }}</td>
+            <td>{{ row.change?.toFixed(2) ?? '—' }}</td>
+            <td>{{ row.status }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>TI-Nspire CAS scaffold</h2>
+    <p>
+      Syntax and hardware behavior are unverified on an actual device. No connectivity is claimed.
+    </p>
+    <pre>{{ casText }}</pre>
+  </section>
+</section>

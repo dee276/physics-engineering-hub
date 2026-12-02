@@ -1,1 +1,20 @@
-<p>ti-nspire works!</p>
+<section class="integration-page">
+  <p class="eyebrow">INTEGRATION</p>
+  <h1>TI-Nspire CAS</h1>
+  <p class="subtitle">Copy deterministic equation scaffolding for the 3D equilibrium model.</p>
+  <section class="panel">
+    <h2>Instructions</h2>
+    <ol>
+      <li>Review the expanded SI geometry and moment equations for the current default setup.</li>
+      <li>Use the supplied initial guesses for x, y, z, d, and TBA.</li>
+      <li>Compare returned roots with the application’s admissibility checks.</li>
+    </ol>
+    <p class="warning">
+      Device syntax and hardware behavior are unverified. This page provides no direct hardware
+      connectivity.
+    </p>
+    <pre>{{ casText }}</pre>
+    <button (click)="copy()">{{ copied ? 'Copied' : 'Copy CAS text' }}</button>
+    <p class="copy-status" role="status">{{ copyStatus }}</p>
+  </section>
+</section>

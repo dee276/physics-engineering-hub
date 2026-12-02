@@ -1,26 +1,58 @@
-import { Equilibrium2d } from './features/virtual-lab/equilibrium-2d/equilibrium-2d';
 import { Routes } from '@angular/router';
 
-import { Dashboard } from './features/dashboard/dashboard';
-import { VirtualLab } from './features/virtual-lab/virtual-lab';
-import { ProblemSolver } from './features/problem-solver/problem-solver';
-import { Sandbox } from './features/sandbox/sandbox';
-import { Concepts } from './features/concepts/concepts';
-import { Training } from './features/training/training';
-import { Reports } from './features/reports/reports';
-import { TiNspire } from './features/ti-nspire/ti-nspire';
-import { Settings } from './features/settings/settings';
-
 export const routes: Routes = [
-  { path: '', component: Dashboard },
-  { path: 'virtual-lab', component: VirtualLab },
-  { path: 'problem-solver', component: ProblemSolver },
-  { path: 'sandbox', component: Sandbox },
-  { path: 'concepts', component: Concepts },
-  { path: 'training', component: Training },
-  { path: 'reports', component: Reports },
-  { path: 'ti-nspire', component: TiNspire },
-  { path: 'settings', component: Settings },
-  { path: 'virtual-lab/equilibrium-2d', component: Equilibrium2d },
+  {
+    path: '',
+    loadComponent: () =>
+      import('./features/dashboard/dashboard').then(({ Dashboard }) => Dashboard),
+  },
+  {
+    path: 'virtual-lab',
+    loadComponent: () =>
+      import('./features/virtual-lab/virtual-lab').then(({ VirtualLab }) => VirtualLab),
+  },
+  {
+    path: 'problem-solver',
+    loadComponent: () =>
+      import('./features/problem-solver/problem-solver').then(({ ProblemSolver }) => ProblemSolver),
+  },
+  {
+    path: 'sandbox',
+    loadComponent: () => import('./features/sandbox/sandbox').then(({ Sandbox }) => Sandbox),
+  },
+  {
+    path: 'concepts',
+    loadComponent: () => import('./features/concepts/concepts').then(({ Concepts }) => Concepts),
+  },
+  {
+    path: 'training',
+    loadComponent: () => import('./features/training/training').then(({ Training }) => Training),
+  },
+  {
+    path: 'reports',
+    loadComponent: () => import('./features/reports/reports').then(({ Reports }) => Reports),
+  },
+  {
+    path: 'ti-nspire',
+    loadComponent: () => import('./features/ti-nspire/ti-nspire').then(({ TiNspire }) => TiNspire),
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('./features/settings/settings').then(({ Settings }) => Settings),
+  },
+  {
+    path: 'virtual-lab/equilibrium-2d',
+    loadComponent: () =>
+      import('./features/virtual-lab/equilibrium-2d/equilibrium-2d').then(
+        ({ Equilibrium2d }) => Equilibrium2d,
+      ),
+  },
+  {
+    path: 'virtual-lab/equilibrium-3d',
+    loadComponent: () =>
+      import('./features/virtual-lab/equilibrium-3d/equilibrium-3d').then(
+        ({ Equilibrium3D }) => Equilibrium3D,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -1,1 +1,29 @@
-<p>training works!</p>
+<section class="training-page">
+  <p class="eyebrow">TRAINING CENTER</p>
+  <h1>Statics and dynamics practice</h1>
+  <section class="panel">
+    <p>Question {{ index + 1 }} of {{ questions.length }}</p>
+    <h2>{{ current.prompt }}</h2>
+    @if (!completed) {
+      @for (option of current.options; track option) {
+        <button [class.selected]="selected === option" (click)="answer(option)">
+          {{ option }}
+        </button>
+      }
+      <p class="feedback" [class.correct]="feedback.startsWith('Correct')" role="status">
+        {{ feedback }}
+      </p>
+      <p>Score: {{ score }} / {{ questions.length }}</p>
+      <button type="button" (click)="next()">
+        {{ index === questions.length - 1 ? 'Finish' : 'Next question' }}
+      </button>
+    } @else {
+      <section class="summary" role="status">
+        <h2>Practice complete</h2>
+        <p>Final score: {{ score }} / {{ questions.length }}</p>
+        <p>Review the explanations above and retry any missed concepts.</p>
+        <button type="button" (click)="restart()">Restart practice</button>
+      </section>
+    }
+  </section>
+</section>

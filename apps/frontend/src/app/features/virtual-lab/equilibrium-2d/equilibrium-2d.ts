@@ -7,6 +7,14 @@ import {
   relativeError,
   percentageChange,
 } from '../../../simulation/analysis/experimental-analysis';
+import {
+  MeasurementStore,
+  measurementStorageKey,
+} from '../../../simulation/measurements/measurement-store';
+import {
+  createEquilibrium2DReport,
+  exportEquilibrium2DReportCsv,
+} from '../../../simulation/reports/equilibrium-2d-report';
 
 @Component({
   selector: 'app-equilibrium-two-d',
@@ -25,6 +33,8 @@ export class Equilibrium2d {
   includeHangers = false;
 
   readonly counterweights = [0.5, 0.7, 0.9];
+  private readonly measurementStore = new MeasurementStore();
+  private activeMeasurementKey = '';
 
   // Experimental measurements in centimeters
   measurements: Record<number, number | null> = {
@@ -41,6 +51,67 @@ export class Equilibrium2d {
   ] as const;
 
   sensitivityParameter: 'a' | 'r' | 'mass' | 'counterweight' = 'r';
+
+  constructor() {
+    this.loadMeasurements();
+  }
+
+  get inputError(): string | null {
+    if (![this.a, this.r, this.mass, this.counterweight, this.gravity].every(Number.isFinite)) {
+      return 'All laboratory parameters must be finite numbers.';
+    }
+    if (this.a <= this.r) {
+      return 'Support distance a must be greater than cable length r.';
+    }
+    if (this.r <= 0 || this.mass <= 0 || this.counterweight <= 0 || this.gravity <= 0) {
+      return 'Cable length, masses, and gravity must be greater than zero.';
+    }
+    return null;
+  }
+
+  get measurementContextKey(): string {
+    return measurementStorageKey({
+      a: this.a,
+      r: this.r,
+      mass: this.mass,
+      gravity: this.gravity,
+      includeHangers: this.includeHangers,
+    });
+  }
+
+  setParameter(parameter: 'a' | 'r' | 'mass' | 'counterweight', value: unknown): void {
+    const numericValue = Number(value);
+    if (!Number.isFinite(numericValue)) {
+      return;
+    }
+
+    this[parameter] = numericValue;
+    this.loadMeasurements();
+  }
+
+  setHangers(include: boolean): void {
+    this.includeHangers = include;
+    this.loadMeasurements();
+  }
+
+  setMeasurement(counterweight: number, value: unknown): void {
+    const numericValue = value === '' || value === null ? null : Number(value);
+    this.measurements[counterweight] =
+      numericValue === null || (Number.isFinite(numericValue) && numericValue >= 0)
+        ? numericValue
+        : null;
+    this.measurementStore.save(this.activeMeasurementKey, this.measurements);
+  }
+
+  private loadMeasurements(): void {
+    this.activeMeasurementKey = this.measurementContextKey;
+    this.measurements = {
+      0.5: null,
+      0.7: null,
+      0.9: null,
+      ...this.measurementStore.load(this.activeMeasurementKey),
+    };
+  }
 
   get experimentalResults() {
     return this.results.map((row) => {
@@ -65,6 +136,35 @@ export class Equilibrium2d {
       0.7: null,
       0.9: null,
     };
+    this.measurementStore.clear(this.activeMeasurementKey);
+  }
+
+  get report() {
+    return createEquilibrium2DReport(
+      {
+        a: this.a,
+        r: this.r,
+        mass: this.mass,
+        gravity: this.gravity,
+        includeHangers: this.includeHangers,
+      },
+      this.results,
+      this.measurements,
+    );
+  }
+
+  exportCsv(): string {
+    return exportEquilibrium2DReportCsv(this.report);
+  }
+
+  downloadCsv(): void {
+    const blob = new Blob([this.exportCsv()], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'equilibrium-2d-report.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   get sensitivityResults() {

@@ -15,6 +15,9 @@ export class VirtualLab {
     if (id === 'static-equilibrium-2d') {
       this.router.navigate(['/virtual-lab/equilibrium-2d']);
     }
+    if (id === 'static-equilibrium-3d') {
+      this.router.navigate(['/virtual-lab/equilibrium-3d']);
+    }
   }
   readonly experiments: Experiment[] = [
     {
@@ -33,7 +36,7 @@ export class VirtualLab {
       course: 'ING150',
       dimension: '3D',
       category: 'statics',
-      status: 'planned',
+      status: 'available',
     },
     {
       id: 'friction',

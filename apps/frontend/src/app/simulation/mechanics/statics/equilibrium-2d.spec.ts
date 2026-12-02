@@ -3,31 +3,27 @@ import { solveEquilibrium2D } from './equilibrium-2d';
 describe('2D Static Equilibrium', () => {
   const nominal = {
     a: 1.05,
-    r: 0.60,
+    r: 0.6,
     mass: 0.5,
     counterweight: 0.5,
-    gravity: 9.81
+    gravity: 9.81,
   };
 
   it('should satisfy force equilibrium', () => {
     for (const counterweight of [0.5, 0.7, 0.9]) {
       const result = solveEquilibrium2D({
         ...nominal,
-        counterweight
+        counterweight,
       });
 
-      expect(result.residual.magnitude())
-        .toBeLessThan(1e-6);
+      expect(result.residual.magnitude()).toBeLessThan(1e-6);
     }
   });
 
   it('should preserve the right cable length', () => {
     const result = solveEquilibrium2D(nominal);
 
-    const length = Math.hypot(
-      nominal.a - result.x,
-      result.h
-    );
+    const length = Math.hypot(nominal.a - result.x, result.h);
 
     expect(length).toBeCloseTo(nominal.r, 8);
   });
@@ -44,7 +40,7 @@ describe('2D Static Equilibrium', () => {
 
     const second = solveEquilibrium2D({
       ...nominal,
-      counterweight: 0.9
+      counterweight: 0.9,
     });
 
     expect(second.h).toBeLessThan(first.h);
@@ -54,15 +50,24 @@ describe('2D Static Equilibrium', () => {
     expect(() =>
       solveEquilibrium2D({
         ...nominal,
-        a: 0.4
-      })
+        a: 0.4,
+      }),
     ).toThrow();
+  });
+
+  it('should reject non-finite and non-positive physical inputs', () => {
+    for (const field of ['r', 'mass', 'counterweight', 'gravity'] as const) {
+      expect(() => solveEquilibrium2D({ ...nominal, [field]: 0 })).toThrow();
+      expect(() => solveEquilibrium2D({ ...nominal, [field]: Number.NaN })).toThrow();
+    }
+
+    expect(() => solveEquilibrium2D({ ...nominal, a: Number.POSITIVE_INFINITY })).toThrow();
   });
 
   it('should reproduce a symmetric equilibrium', () => {
     const result = solveEquilibrium2D({
       ...nominal,
-      a: Math.sqrt(3) * nominal.r
+      a: Math.sqrt(3) * nominal.r,
     });
 
     expect(result.h).toBeCloseTo(0.3, 8);

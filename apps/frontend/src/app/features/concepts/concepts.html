@@ -1,1 +1,23 @@
-<p>concepts works!</p>
+<section class="learning-page">
+  <p class="eyebrow">CONCEPT VISUALIZER</p>
+  <h1>Core engineering concepts</h1>
+  <div class="tabs">
+    @for (concept of concepts; track concept.title; let index = $index) {
+      <button [class.active]="selected === index" (click)="choose(index)">
+        {{ concept.title }}
+      </button>
+    }
+  </div>
+  <section class="panel">
+    <h2>{{ concepts[selected].title }}</h2>
+    <p>{{ concepts[selected].text }}</p>
+    <h3>Check your understanding</h3>
+    <p>{{ concepts[selected].check }}</p>
+    <label for="concept-answer">Your answer</label>
+    <input id="concept-answer" type="text" [(ngModel)]="response" />
+    <button type="button" (click)="submit()">Check answer</button>
+    @if (attempted) {
+      <p class="answer" role="status">Reference answer: {{ concepts[selected].answer }}</p>
+    }
+  </section>
+</section>

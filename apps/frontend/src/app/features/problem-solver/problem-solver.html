@@ -1,1 +1,112 @@
-<p>problem-solver works!</p>
+<section class="workspace-page">
+  <p class="eyebrow">ENGINEERING WORKSPACE</p>
+  <h1>Problem Solver</h1>
+  <p class="subtitle">
+    A guided calculator for vectors, free-body resultants, moments, and introductory dynamics.
+  </p>
+  <div class="solver-grid">
+    <section class="panel">
+      <h2>Force and moment walkthrough</h2>
+      <p class="note">
+        Every force is explicit. The default is one 10 N force, so the resultant is not equilibrium.
+      </p>
+      @for (force of forces; track $index) {
+        <fieldset class="force-entry">
+          <legend>Force {{ $index + 1 }}</legend>
+          <label [for]="'label-' + $index">Label</label>
+          <input [id]="'label-' + $index" type="text" [(ngModel)]="force.label" />
+          <div class="input-grid">
+            <label [for]="'fx-' + $index">Fx (N)</label>
+            <input [id]="'fx-' + $index" type="number" [(ngModel)]="force.fx" />
+            <label [for]="'fy-' + $index">Fy (N)</label>
+            <input [id]="'fy-' + $index" type="number" [(ngModel)]="force.fy" />
+            <label [for]="'px-' + $index">Application x (m)</label>
+            <input [id]="'px-' + $index" type="number" [(ngModel)]="force.pointX" />
+            <label [for]="'py-' + $index">Application y (m)</label>
+            <input [id]="'py-' + $index" type="number" [(ngModel)]="force.pointY" />
+          </div>
+          <button type="button" (click)="removeForce($index)" [disabled]="forces.length === 1">
+            Remove force
+          </button>
+        </fieldset>
+      }
+      <button type="button" (click)="addForce()">Add force</button>
+      <button type="button" (click)="resetForces()">Reset forces</button>
+      <label for="about-x">Moment point x (m)</label
+      ><input id="about-x" type="number" [(ngModel)]="aboutX" />
+      <label for="about-y">Moment point y (m)</label
+      ><input id="about-y" type="number" [(ngModel)]="aboutY" />
+      <p class="formula">
+        ΣF = ({{ resultant.x.toFixed(3) }}, {{ resultant.y.toFixed(3) }},
+        {{ resultant.z.toFixed(3) }}) N
+      </p>
+      <p class="formula">
+        ΣM = ({{ moment.x.toFixed(3) }}, {{ moment.y.toFixed(3) }}, {{ moment.z.toFixed(3) }}) N·m
+      </p>
+      <p class="status" [class.good]="isEquilibrium">
+        {{ isEquilibrium ? '2D equilibrium' : 'Unbalanced' }}
+      </p>
+      <h3>Free-body diagram</h3>
+      <svg class="free-body" viewBox="0 0 320 220" role="img" aria-label="Free-body diagram">
+        <defs>
+          <marker id="force-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#38bdf8" />
+          </marker>
+        </defs>
+        <line x1="20" y1="110" x2="300" y2="110" stroke="#334155" />
+        <line x1="160" y1="20" x2="160" y2="200" stroke="#334155" />
+        <circle cx="160" cy="110" r="7" fill="#fbbf24" />
+        @for (item of forceInputs; track $index) {
+          <line
+            [attr.x1]="diagramPoint(item).x"
+            [attr.y1]="diagramPoint(item).y"
+            [attr.x2]="diagramEndpoint(item).x"
+            [attr.y2]="diagramEndpoint(item).y"
+            stroke="#38bdf8"
+            stroke-width="2"
+            marker-end="url(#force-arrow)"
+          />
+          <text
+            [attr.x]="diagramEndpoint(item).x"
+            [attr.y]="diagramEndpoint(item).y - 6"
+            fill="#e2e8f0"
+          >
+            {{ item.label }}
+          </text>
+        }
+      </svg>
+      <p class="formula">ΣFx: {{ forceEquation('x') }} N</p>
+      <p class="formula">ΣFy: {{ forceEquation('y') }} N</p>
+      <p class="formula">ΣMz = Σ((x − x₀)Fy − (y − y₀)Fx) = {{ moment.z.toFixed(3) }} N·m</p>
+      <h3>Derivation</h3>
+      <ol>
+        <li>Enter each applied force and its application point explicitly.</li>
+        <li>Add matching components to obtain ΣF.</li>
+        <li>Use r × F about the selected point to obtain ΣM.</li>
+        <li>Equilibrium requires both ΣF = 0 and ΣM = 0.</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <h2>Bounded dynamics tools</h2>
+      <label for="velocity">Initial velocity (m/s)</label
+      ><input id="velocity" type="number" [(ngModel)]="initialVelocity" />
+      <label for="acceleration">Constant acceleration (m/s²)</label
+      ><input id="acceleration" type="number" [(ngModel)]="acceleration" />
+      <label for="time">Time (s)</label><input id="time" type="number" min="0" [(ngModel)]="time" />
+      <p class="formula">v = {{ dynamics.finalVelocity.toFixed(3) }} m/s</p>
+      <p class="formula">Δx = {{ dynamics.displacement.toFixed(3) }} m</p>
+      <label for="mass">Mass (kg)</label
+      ><input id="mass" type="number" min="0.001" [(ngModel)]="mass" />
+      <p class="formula">
+        F = ma = ({{ newtonForce.x.toFixed(3) }}, {{ newtonForce.y.toFixed(3) }},
+        {{ newtonForce.z.toFixed(3) }}) N
+      </p>
+      <p>Assumptions: constant acceleration, SI units, and point-mass Newtonian mechanics.</p>
+    </section>
+  </div>
+  <section class="panel links">
+    <h2>Continue with a laboratory</h2>
+    <a routerLink="/virtual-lab/equilibrium-2d">2D equilibrium</a
+    ><a routerLink="/virtual-lab/equilibrium-3d">3D equilibrium</a>
+  </section>
+</section>
