@@ -76,11 +76,13 @@ remains pending architect review.
 The production audit gate uses `npm audit --omit=dev --audit-level=low`, so any production
 vulnerability blocks the workflow. The full audit is checked by the narrow policy in
 `apps/frontend/scripts/audit-policy.mjs`: only the ten documented moderate development packages are
-listed as exceptions. Low, unknown, high, and critical findings fail the gate. The existing high
-transitive `tar` finding is intentionally not approved; it remains a build-time owner-review
-blocker. A Pages deep link may return HTTP 404 from GitHub Pages while the generated `404.html`
-loads Angular and renders the requested route; browser verification must check both the HTTP status
-and the rendered application.
+listed as exceptions, and the approved high `tar@7.5.24` findings are tied to exact advisory IDs,
+locked node paths, and the `@angular/cli@20.3.43 -> pacote@21.5.1` dependency path. The temporary
+exception expires at `2027-01-01T00:00:00Z`; changed versions, paths, advisory IDs, counts, malformed
+reports, audit execution errors, low/unknown findings, and critical findings fail the gate. A Pages
+deep link may return HTTP 404 from GitHub Pages while the generated `404.html` loads Angular and
+renders the requested route; browser verification must check both the HTTP status and the rendered
+application.
 
 To reproduce the Pages artifact locally:
 
