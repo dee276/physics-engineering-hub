@@ -118,6 +118,15 @@ td {
   width: 100%;
   accent-color: var(--accent);
 }
+.controls .numeric-input {
+  width: 100%;
+}
+.equation-note {
+  padding: 12px;
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: monospace;
+}
 
 .checkbox-control {
   display: flex;

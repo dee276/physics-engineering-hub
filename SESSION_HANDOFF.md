@@ -2,11 +2,11 @@
 
 ## Snapshot
 
-- Session endpoint: documentation complete; ready to resume in a new session.
+- Session endpoint: Mission 06 complete; ready for final architect and product-owner review.
 - Branch: `codex/mission-05-release`.
 - Draft PR: [#9 — Mission 05: V1 integration and release readiness](https://github.com/dee276/physics-engineering-hub/pull/9).
 - PR target: `main`.
-- Latest commit before this handoff: `9039569` (`chore: integrate and validate v1 release`).
+- Latest commit: this Mission 06 implementation and release-readiness update (see Git history).
 - PR #9 must remain open and must not be merged by the implementation agent.
 - No tag or deployment was created.
 
@@ -21,6 +21,12 @@
    training, settings, and CI triggering for stacked pull requests.
 5. Mission 05: final integration and release-readiness work, including scientific corrections,
    independent references, integration tests, lazy routes, documentation, and validation.
+6. Mission 06: final QA and release-readiness corrections. The Problem Solver now exposes every
+   force explicitly and reports a single 10 N force as unbalanced; moment residuals are included in
+   equilibrium checks. 3D references assert coordinates, cable lengths, vector force balance
+   including reaction, and moment residuals. Reports include setup metadata and catalog CSV export;
+   concepts, training, settings, TI scaffolding, 2D, 3D, sandbox, and dashboard received bounded
+   usability/accessibility improvements.
 
 ## Current implementation state
 
@@ -41,17 +47,20 @@ path; it does not authorize deployment or change the scientific validity limits.
 
 ## Validation completed
 
-- `npm run build`: passed; production initial bundle was 241.79 kB and below the 500 kB budget.
+- `npm run build`: passed; production initial bundle was 241.91 kB and below the 500 kB budget.
 - `npx tsc -p tsconfig.app.json --noEmit`: passed.
-- `npm test -- --watch=false --browsers=ChromeHeadless`: passed, 40/40 tests.
-- Browser smoke test: all 11 routes loaded; laboratory controls, solved 3D output, measurements,
-  reports, TI-Nspire, training, and settings rendered. A reusable screenshot artifact was not
-  produced.
+- `npm test -- --watch=false --browsers=ChromeHeadless`: passed, 45/45 tests.
+- Browser smoke and targeted interactions passed: Problem Solver default/resultant and explicit
+  force editing, Concepts answer reveal, Training wrong-answer feedback, Settings hidden units,
+  2D numeric controls/equations, 3D coordinates/equations, Sandbox numeric controls/equations,
+  and Reports CSV/print actions. No reusable screenshot artifact was produced.
 - GitHub Actions: Angular Build and Tests passed; GitGuardian passed.
-- Terraform `fmt -check`, `init -backend=false`, and `validate`: passed.
-- Terraform `plan` was blocked in the implementation environment by an unavailable Docker daemon.
-- `npm audit`: 10 moderate transitive vulnerabilities; no forced upgrade was applied because the
-  suggested forced fix crosses to a breaking Angular CLI major.
+- Docker Compose production image build passed; the product owner also built/launched the stack and
+  accessed it at `http://localhost:8080`.
+- Terraform `fmt -check`, `init -backend=false`, `validate`, and `plan -refresh=false`: passed with
+  no changes.
+- `npm audit`: 11 findings (10 moderate and 1 high transitive `tar` finding); no forced upgrade was
+  applied because the suggested fix crosses to a breaking Angular CLI major.
 
 ## Known limitations and risks
 
@@ -67,12 +76,16 @@ path; it does not authorize deployment or change the scientific validity limits.
   owner has confirmed Docker Compose build/launch on port 8080.
 - npm audit findings remain unresolved intentionally; do not run a breaking forced upgrade without
   architect review.
+- The final QA pass did not add full adaptive training, expanded ING150 chapters, rich sandbox
+  direction plots, complete 3D labels/preset camera views, or physical/hardware integrations.
+- Browser smoke was targeted and interaction-focused; final visual review remains part of architect
+  and product-owner approval.
 
 ## Exact next steps
 
-1. Resume on `codex/mission-05-release` and verify the working tree is clean.
+1. Verify the working tree is clean on `codex/mission-05-release` and confirm the latest PR checks.
 2. Read the latest review state for [PR #9](https://github.com/dee276/physics-engineering-hub/pull/9)
-   and issue #8.
+   and Mission 06 issue #10.
 3. Wait for architect review and product-owner approval.
 4. Address only explicitly requested review changes, preserving the scientific limits above.
 5. If approval is granted, follow the repository owner’s merge/release process separately; this

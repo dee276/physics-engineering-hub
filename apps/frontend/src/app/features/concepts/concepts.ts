@@ -1,13 +1,16 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-concepts',
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './concepts.html',
   styleUrl: './concepts.scss',
 })
 export class Concepts {
   selected = 0;
+  response = '';
+  attempted = false;
   readonly concepts = [
     {
       title: 'Equilibrium',
@@ -30,5 +33,10 @@ export class Concepts {
   ];
   choose(index: number): void {
     this.selected = index;
+    this.response = '';
+    this.attempted = false;
+  }
+  submit(): void {
+    this.attempted = true;
   }
 }

@@ -6,8 +6,10 @@
     measurements are invented.
   </p>
   <div class="actions">
-    <button (click)="refresh()">Refresh</button><button (click)="exportJson()">Export JSON</button
-    ><button (click)="print()">Print view</button>
+    <button type="button" (click)="refresh()">Refresh</button
+    ><button type="button" (click)="exportJson()">Export JSON</button
+    ><button type="button" (click)="exportCsv()">Export CSV</button
+    ><button type="button" (click)="print()">Print view</button>
   </div>
   @if (reports.length === 0) {
     <section class="panel">

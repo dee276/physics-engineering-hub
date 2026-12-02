@@ -31,4 +31,17 @@ select {
 a {
   color: inherit;
   text-decoration: none;
-} /* You can add global styles to this file, and also import other style files */
+}
+
+@media print {
+  app-header,
+  app-sidebar,
+  app-status-bar,
+  .actions {
+    display: none !important;
+  }
+
+  .main-content {
+    padding: 0;
+  }
+}

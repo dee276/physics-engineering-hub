@@ -33,23 +33,35 @@ describe('3D static equilibrium solver', () => {
       expect(branch).not.toBeNull();
       if (!branch || !reference) throw new Error('Expected independent nominal reference branch.');
       expect(result.branches.length).toBeGreaterThan(0);
-      expect(branch?.b.y).toBeLessThan(0);
-      expect(branch?.d).toBeGreaterThan(0);
-      expect(branch?.tba).toBeGreaterThan(0);
-      expect(branch?.moment.magnitude()).toBeLessThan(1e-6);
-      expect(branch?.reaction.magnitude()).toBeGreaterThan(0);
+      expect(branch.b.y).toBeLessThan(0);
+      expect(branch.d).toBeGreaterThan(0);
+      expect(branch.tba).toBeGreaterThan(0);
       expect(branch.b.x).toBeCloseTo(reference.b[0], 6);
       expect(branch.b.y).toBeCloseTo(reference.b[1], 6);
       expect(branch.b.z).toBeCloseTo(reference.b[2], 6);
       expect(branch.d).toBeCloseTo(reference.d, 6);
       expect(branch.tba).toBeCloseTo(reference.tba, 6);
-      expect(
-        branch?.forces.fba
-          .add(branch.forces.fbd)
-          .add(branch.forces.fc)
-          .add(branch.forces.fg)
-          .magnitude(),
-      ).toBeCloseTo(branch.reaction.magnitude(), 10);
+      expect(branch.b.magnitude()).toBeCloseTo(nominal(counterweight).ob, 10);
+      expect(branch.b.subtract(nominal(counterweight).a).magnitude()).toBeCloseTo(
+        nominal(counterweight).ba,
+        10,
+      );
+      expect(branch.d).toBeCloseTo(
+        branch.b.subtract(nominal(counterweight).dPoint).magnitude(),
+        10,
+      );
+      const forceBalance = branch.forces.fba
+        .add(branch.forces.fbd)
+        .add(branch.forces.fc)
+        .add(branch.forces.fg)
+        .add(branch.reaction);
+      expect(forceBalance.x).toBeCloseTo(0, 9);
+      expect(forceBalance.y).toBeCloseTo(0, 9);
+      expect(forceBalance.z).toBeCloseTo(0, 9);
+      expect(branch.moment.x).toBeCloseTo(0, 9);
+      expect(branch.moment.y).toBeCloseTo(0, 9);
+      expect(branch.moment.z).toBeCloseTo(0, 9);
+      expect(branch.reaction.magnitude()).toBeGreaterThan(0);
     }
   });
 

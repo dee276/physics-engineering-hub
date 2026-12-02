@@ -64,7 +64,13 @@ export function exportEquilibrium3DReportCsv(report: Equilibrium3DReport): strin
       .map((value) => value ?? '')
       .join(','),
   );
-  return [header.join(','), ...rows].join('\n');
+  const metadata = [
+    `# experiment,${report.experiment}`,
+    '# units,length=m,mass=kg,force=N,moment=N·m',
+    `# setup,a=${report.setup.a.x};${report.setup.a.y};${report.setup.a.z},d=${report.setup.dPoint.x};${report.setup.dPoint.y};${report.setup.dPoint.z},ob_m=${report.setup.ob},ba_m=${report.setup.ba},oc_m=${report.setup.oc},rule_center_m=${report.setup.ruleCenterDistance}`,
+    `# assumptions,${report.assumptions.join(' | ')}`,
+  ];
+  return [...metadata, header.join(','), ...rows].join('\n');
 }
 
 export function createTiNspireEquilibrium3DCasText(

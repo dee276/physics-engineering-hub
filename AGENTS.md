@@ -64,10 +64,21 @@ available. Never apply or deploy without explicit approval.
 
 ## Current session status
 
-Mission 05 is complete on `codex/mission-05-release` in draft pull request #9 against `main`.
+Mission 06 is complete on `codex/mission-05-release` in draft pull request #9 against `main`.
+The final QA pass corrected the Problem Solver's hidden balancing-force behavior, added explicit
+force/moment regressions, strengthened independent 3D vector-force and geometry references, and
+added bounded release-readiness improvements across reports, training, concepts, settings, and the
+laboratory screens. Validation evidence is recorded in [SESSION_HANDOFF.md](SESSION_HANDOFF.md)
+and issue #10.
 The product owner successfully built and launched the application locally with Docker Compose and
 accessed it on port 8080. The exact current state, completed missions, remaining work, limitations,
 and resume procedure are recorded in [SESSION_HANDOFF.md](SESSION_HANDOFF.md).
+
+The latest validation found 45/45 headless tests passing, a production build with a 241.91 kB
+initial bundle, a passing strict TypeScript check, Docker Compose image build, and passing
+Terraform fmt/init/validate/plan. npm audit still reports 11 findings (10 moderate, 1 high
+transitive); remediation is deferred because the suggested forced upgrade crosses an Angular CLI
+major. Await final architect review and product-owner approval.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and
 product owner provide the required approval and scope.

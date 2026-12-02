@@ -42,8 +42,13 @@ export class Dashboard {
     },
     {
       title: 'TI-Nspire Integration',
-      description: 'Connect calculations with scientific workflows.',
+      description: 'Copy an unverified CAS scaffold for scientific workflows.',
       route: '/ti-nspire',
+    },
+    {
+      title: 'Reports',
+      description: 'Review locally stored observations without inventing measurements.',
+      route: '/reports',
     },
   ];
 }

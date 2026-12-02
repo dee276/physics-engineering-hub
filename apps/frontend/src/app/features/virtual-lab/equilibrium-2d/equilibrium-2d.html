@@ -255,6 +255,15 @@
           [ngModel]="mass"
           (ngModelChange)="setParameter('mass', $event)"
         />
+        <input
+          class="numeric-input"
+          aria-label="Suspended mass in kilograms"
+          type="number"
+          min="0.01"
+          step="0.01"
+          [ngModel]="mass"
+          (ngModelChange)="setParameter('mass', $event)"
+        />
 
         <label for="support-distance">Support distance a: {{ a.toFixed(2) }} m</label>
 
@@ -267,6 +276,15 @@
           [ngModel]="a"
           (ngModelChange)="setParameter('a', $event)"
         />
+        <input
+          class="numeric-input"
+          aria-label="Support distance in metres"
+          type="number"
+          min="0.01"
+          step="0.01"
+          [ngModel]="a"
+          (ngModelChange)="setParameter('a', $event)"
+        />
 
         <label for="right-cable">Right cable r: {{ r.toFixed(2) }} m</label>
 
@@ -275,6 +293,15 @@
           type="range"
           min="0.4"
           max="0.8"
+          step="0.01"
+          [ngModel]="r"
+          (ngModelChange)="setParameter('r', $event)"
+        />
+        <input
+          class="numeric-input"
+          aria-label="Right cable length in metres"
+          type="number"
+          min="0.01"
           step="0.01"
           [ngModel]="r"
           (ngModelChange)="setParameter('r', $event)"
@@ -293,6 +320,10 @@
   <app-free-body-diagram [forces]="forces" />
   <section class="panel">
     <h2>Theoretical results</h2>
+    <p class="equation-note">
+      Worked model: sin(α) = h / r; sin(θ) = h / r; ΣFx = 0; ΣFy = T₁sin(α) + T₂sin(θ) − W = 0.
+      Values are theoretical and separate from observations below.
+    </p>
 
     <div class="table-container">
       <table>

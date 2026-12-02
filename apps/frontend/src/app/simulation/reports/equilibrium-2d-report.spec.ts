@@ -33,7 +33,11 @@ describe('equilibrium report helpers', () => {
     );
 
     expect(exportEquilibrium2DReportCsv(report)).toBe(
-      'counterweight_g,theoretical_height_cm,measured_height_cm,absolute_error_cm,relative_error_percent,residual_n',
+      '# experiment,equilibrium-2d\n' +
+        '# units,length=m,display_length=cm,mass=kg,force=N\n' +
+        '# parameters,a_m=1.05,r_m=0.6,mass_kg=0.5,gravity_m_s2=9.81,include_hangers=false\n' +
+        '# assumptions,The solver models an idealized three-force equilibrium. | The hanger convention is provisional and requires the original lab protocol. | Measured values are user-entered observations; no uncertainty is inferred.\n' +
+        'counterweight_g,theoretical_height_cm,measured_height_cm,absolute_error_cm,relative_error_percent,residual_n',
     );
   });
 });

@@ -78,5 +78,11 @@ export function exportEquilibrium2DReportCsv(report: Equilibrium2DReport): strin
       .join(','),
   );
 
-  return [header.join(','), ...rows].join('\n');
+  const metadata = [
+    `# experiment,${report.experiment}`,
+    '# units,length=m,display_length=cm,mass=kg,force=N',
+    `# parameters,a_m=${report.parameters.a},r_m=${report.parameters.r},mass_kg=${report.parameters.mass},gravity_m_s2=${report.parameters.gravity},include_hangers=${report.parameters.includeHangers}`,
+    `# assumptions,${report.assumptions.join(' | ')}`,
+  ];
+  return [...metadata, header.join(','), ...rows].join('\n');
 }

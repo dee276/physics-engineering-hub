@@ -13,6 +13,11 @@
     <p>{{ concepts[selected].text }}</p>
     <h3>Check your understanding</h3>
     <p>{{ concepts[selected].check }}</p>
-    <p class="answer">{{ concepts[selected].answer }}</p>
+    <label for="concept-answer">Your answer</label>
+    <input id="concept-answer" type="text" [(ngModel)]="response" />
+    <button type="button" (click)="submit()">Check answer</button>
+    @if (attempted) {
+      <p class="answer" role="status">Reference answer: {{ concepts[selected].answer }}</p>
+    }
   </section>
 </section>

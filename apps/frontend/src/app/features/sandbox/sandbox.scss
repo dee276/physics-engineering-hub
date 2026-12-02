@@ -48,6 +48,28 @@ h1 {
   margin: 14px 0;
   font-size: 13px;
 }
+.control input[type='number'] {
+  width: 78px;
+  padding: 6px;
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+}
+.equations {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+.equations h2 {
+  color: var(--accent);
+}
+.equations p {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
 
 .control input {
   flex: 1;

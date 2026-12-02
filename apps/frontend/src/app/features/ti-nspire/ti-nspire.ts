@@ -10,6 +10,7 @@ import { Vector3 } from '../../simulation/math/vector3';
 })
 export class TiNspire {
   copied = false;
+  copyStatus = '';
   readonly casText = createTiNspireEquilibrium3DCasText({
     a: new Vector3(0.8, 0.05, 0.24),
     dPoint: new Vector3(0, 0, 1),
@@ -26,8 +27,10 @@ export class TiNspire {
     try {
       await navigator.clipboard.writeText(this.casText);
       this.copied = true;
+      this.copyStatus = 'CAS text copied to the clipboard.';
     } catch {
       this.copied = false;
+      this.copyStatus = 'Clipboard unavailable. Select and copy the CAS text manually.';
     }
   }
 }

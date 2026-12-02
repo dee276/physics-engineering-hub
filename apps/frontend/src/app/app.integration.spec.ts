@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { routes } from './app.routes';
 import { Training } from './features/training/training';
 import { Settings } from './features/settings/settings';
+import { ProblemSolver } from './features/problem-solver/problem-solver';
 
 describe('application integration flows', () => {
   beforeEach(() => {
@@ -40,6 +41,15 @@ describe('application integration flows', () => {
       showUnits: false,
       compactTables: false,
     });
+  });
+
+  it('shows a single explicit default force as unbalanced', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/problem-solver', ProblemSolver);
+
+    expect(harness.routeNativeElement?.textContent).toContain('ΣF = (10.000, 0.000, 0.000) N');
+    expect(harness.routeNativeElement?.textContent).toContain('Unbalanced');
+    expect(harness.routeNativeElement?.textContent).toContain('ΣMz =');
   });
 
   it('keeps both laboratory routes lazy-loaded in the application route table', () => {

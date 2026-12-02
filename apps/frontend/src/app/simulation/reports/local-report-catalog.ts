@@ -29,3 +29,19 @@ export function readLocalReportCatalog(storage: Storage | null): LocalReportCata
   }
   return entries.sort((left, right) => left.key.localeCompare(right.key));
 }
+
+export function exportLocalReportCatalogCsv(reports: readonly LocalReportCatalogEntry[]): string {
+  const escape = (value: string | number | null): string => {
+    const text = value === null ? '' : String(value);
+    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  const rows = ['experiment,storage_key,measurement,observed_value'];
+  for (const report of reports) {
+    for (const [measurement, value] of Object.entries(report.measurements)) {
+      rows.push(
+        [report.experiment, report.key, measurement, value].map((item) => escape(item)).join(','),
+      );
+    }
+  }
+  return `${rows.join('\n')}\n`;
+}

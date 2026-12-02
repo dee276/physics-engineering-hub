@@ -64,12 +64,21 @@ environment-dependent when Docker or the Docker daemon is unavailable.
 
 ## Release checklist
 
+- [x] Production build, strict TypeScript check, full headless suite, and targeted browser smoke.
+- [x] 2D/3D scientific regressions, report metadata/export, local persistence, and accessibility
+      status paths checked.
+- [x] Docker Compose production image build and Terraform fmt/init/validate/plan checked locally.
 - [ ] Architect review and product-owner approval.
-- [ ] Production build, full headless test suite, and GitHub Actions CI green.
-- [ ] Browser smoke test of navigation, 2D/3D controls, branch selection, persistence, exports,
-      TI copy, training, settings, and responsive layout.
-- [ ] Docker and Terraform checks run in an environment with the required daemons/providers.
+- [ ] GitHub Actions checks for the latest PR update are green.
 - [ ] No merge, tag, deployment, physical-validation claim, or hardware-connectivity claim.
+
+Mission 06 release-readiness evidence: 45/45 headless tests passed, the production build passed
+with a 241.91 kB initial bundle, and the application passed targeted smoke checks for the
+problem-solver default unbalanced force, explicit force editing, concepts answer reveal, training
+feedback, settings unit preference, 2D/3D/sandbox numerical controls and equations, and report
+CSV/print actions. The product owner has also built and launched the Docker Compose application and
+accessed it on port 8080. `npm audit` remains an advisory risk with 11 findings (10 moderate and
+1 high transitive finding); no breaking forced upgrade was applied.
 
 ## Documentation and roadmap
 

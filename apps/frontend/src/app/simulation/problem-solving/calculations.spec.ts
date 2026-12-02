@@ -1,5 +1,11 @@
 import { Vector3 } from '../math/vector3';
-import { constantAcceleration, equilibrium2D, newtonsSecondLaw, resultant } from './calculations';
+import {
+  constantAcceleration,
+  equilibrium2D,
+  momentResultant,
+  newtonsSecondLaw,
+  resultant,
+} from './calculations';
 
 describe('problem-solving calculations', () => {
   const forces = [
@@ -10,6 +16,36 @@ describe('problem-solving calculations', () => {
   it('calculates resultants and 2D equilibrium', () => {
     expect(resultant(forces)).toEqual(new Vector3(0, 0, 0));
     expect(equilibrium2D(forces)).toBeTrue();
+  });
+
+  it('does not treat a single nonzero force as equilibrium', () => {
+    const force = [
+      { label: 'Applied force', point: new Vector3(0, 0, 0), force: new Vector3(10, 0, 0) },
+    ];
+
+    expect(resultant(force)).toEqual(new Vector3(10, 0, 0));
+    expect(momentResultant(force, new Vector3(0, 0, 0))).toEqual(new Vector3(0, 0, 0));
+    expect(equilibrium2D(force)).toBeFalse();
+  });
+
+  it('detects a pure moment even when the net force is zero', () => {
+    const couple = [
+      { label: 'Upper force', point: new Vector3(0, 1, 0), force: new Vector3(10, 0, 0) },
+      { label: 'Lower force', point: new Vector3(0, -1, 0), force: new Vector3(-10, 0, 0) },
+    ];
+
+    expect(resultant(couple)).toEqual(new Vector3(0, 0, 0));
+    expect(momentResultant(couple, new Vector3(0, 0, 0))).toEqual(new Vector3(0, 0, -20));
+    expect(equilibrium2D(couple)).toBeFalse();
+  });
+
+  it('accepts a balanced force system with zero resultant and moment', () => {
+    const balanced = [
+      { label: 'Right force', point: new Vector3(0, 0, 0), force: new Vector3(10, 0, 0) },
+      { label: 'Left force', point: new Vector3(0, 0, 0), force: new Vector3(-10, 0, 0) },
+    ];
+
+    expect(equilibrium2D(balanced)).toBeTrue();
   });
 
   it('calculates constant acceleration and Newton force', () => {

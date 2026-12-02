@@ -18,9 +18,14 @@ export function momentResultant(forces: readonly ForceInput[], about: Vector3): 
   );
 }
 
-export function equilibrium2D(forces: readonly ForceInput[], tolerance = 1e-6): boolean {
+export function equilibrium2D(
+  forces: readonly ForceInput[],
+  tolerance = 1e-6,
+  about = new Vector3(0, 0, 0),
+): boolean {
   const r = resultant(forces);
-  return Math.hypot(r.x, r.y) <= tolerance;
+  const moment = momentResultant(forces, about);
+  return Math.hypot(r.x, r.y) <= tolerance && Math.abs(moment.z) <= tolerance;
 }
 
 export interface ConstantAccelerationResult {

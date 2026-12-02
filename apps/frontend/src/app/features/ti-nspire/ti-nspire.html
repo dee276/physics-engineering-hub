@@ -5,7 +5,7 @@
   <section class="panel">
     <h2>Instructions</h2>
     <ol>
-      <li>Review the SI geometry and replace My/Mz with expanded vector expressions.</li>
+      <li>Review the expanded SI geometry and moment equations for the current default setup.</li>
       <li>Use the supplied initial guesses for x, y, z, d, and TBA.</li>
       <li>Compare returned roots with the application’s admissibility checks.</li>
     </ol>
@@ -15,5 +15,6 @@
     </p>
     <pre>{{ casText }}</pre>
     <button (click)="copy()">{{ copied ? 'Copied' : 'Copy CAS text' }}</button>
+    <p class="copy-status" role="status">{{ copyStatus }}</p>
   </section>
 </section>

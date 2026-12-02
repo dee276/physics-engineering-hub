@@ -93,6 +93,14 @@ input[type='number'] {
   font-family: monospace;
   font-size: 16px;
 }
+.equations {
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.equations p {
+  margin: 8px 0;
+  font-family: monospace;
+}
 .table-container {
   overflow-x: auto;
 }

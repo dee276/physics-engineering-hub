@@ -19,7 +19,7 @@
   <div class="experiment-layout">
     <section class="panel simulation-panel">
       <h2>Three-dimensional apparatus</h2>
-      <app-equilibrium-3d-viewport [branch]="branch" [dPoint]="input.dPoint" />
+      <app-equilibrium-3d-viewport [branch]="branch" [aPoint]="input.a" [dPoint]="input.dPoint" />
       <p class="legend">O support · B ring · A and D cable anchors · C load · G rule center</p>
     </section>
 
@@ -169,6 +169,24 @@
           {{ selected.reaction.z.toFixed(3) }}) N</strong
         >
       </article>
+      <article>
+        <span>Point B coordinates</span>
+        <strong
+          >({{ selected.b.x.toFixed(4) }}, {{ selected.b.y.toFixed(4) }},
+          {{ selected.b.z.toFixed(4) }}) m</strong
+        >
+      </article>
+    </section>
+    <section class="panel equations">
+      <h2>Worked equations</h2>
+      <p>|OB| = {{ selected.b.magnitude().toFixed(6) }} m (target {{ input.ob.toFixed(3) }} m)</p>
+      <p>
+        |AB| = {{ selected.b.subtract(input.a).magnitude().toFixed(6) }} m (target
+        {{ input.ba.toFixed(3) }} m)
+      </p>
+      <p>|DB| = {{ selected.d.toFixed(6) }} m; TBA = {{ selected.tba.toFixed(6) }} N</p>
+      <p>ΣF = FBA + FBD + FC + FG + RO = (0, 0, 0) N</p>
+      <p>ΣM₀ = B×(FBA + FBD) + C×FC + G×FG = {{ selected.residual.toExponential(3) }} N·m</p>
     </section>
     <section class="panel">
       <h2>Force and moment breakdown</h2>

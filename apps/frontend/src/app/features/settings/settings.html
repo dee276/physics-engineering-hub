@@ -1,4 +1,4 @@
-<section class="settings-page">
+<section class="settings-page" [class.compact-tables]="compactTables">
   <p class="eyebrow">WORKSPACE SETTINGS</p>
   <h1>Settings</h1>
   <section class="panel">
@@ -12,6 +12,10 @@
     >
     <p>
       Preferences are stored locally in this browser. No account or backend sync is implemented.
+    </p>
+    <p class="unit-preview">Preview: 9.81 <span [class.hidden-unit]="!showUnits">m/s²</span></p>
+    <p class="table-preview">
+      Table spacing preview: {{ compactTables ? 'compact' : 'comfortable' }}
     </p>
   </section>
 </section>

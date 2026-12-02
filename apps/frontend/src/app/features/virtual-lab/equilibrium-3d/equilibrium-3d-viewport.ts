@@ -22,6 +22,7 @@ import { Vector3 } from '../../../simulation/math/vector3';
 export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('viewport') private viewport!: ElementRef<HTMLDivElement>;
   @Input() branch: Equilibrium3DBranch | null = null;
+  @Input() aPoint = new Vector3(0.8, 0.05, 0.24);
   @Input() dPoint = new Vector3(0, 0, 1);
 
   private readonly group = new THREE.Group();
@@ -29,6 +30,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
   private controls!: OrbitControls;
+  private resizeObserver!: ResizeObserver;
 
   ngAfterViewInit(): void {
     const container = this.viewport.nativeElement;
@@ -47,6 +49,8 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     const light = new THREE.DirectionalLight(0xffffff, 2);
     light.position.set(2, -3, 5);
     this.scene.add(light, this.group, new THREE.AxesHelper(1.5));
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
     this.resize();
     this.renderBranch();
     this.renderer.setAnimationLoop(() => {
@@ -56,7 +60,9 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['branch'] && this.scene) this.renderBranch();
+    if ((changes['branch'] || changes['aPoint'] || changes['dPoint']) && this.scene) {
+      this.renderBranch();
+    }
   }
 
   private resize(): void {
@@ -108,13 +114,15 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.group.clear();
     if (!this.branch) return;
     const origin = new Vector3(0, 0, 0);
+    const a = this.aPoint;
     const d = this.dPoint;
     this.point(origin, 0xffffff);
+    this.point(a, 0x60a5fa);
     this.point(this.branch.b, 0xfbbf24);
     this.point(this.branch.c, 0x38bdf8);
     this.point(this.branch.g, 0xa78bfa);
     this.point(d, 0x4ade80);
-    this.cable(this.branch.b, this.branch.c, 0x38bdf8);
+    this.cable(this.branch.b, a, 0x38bdf8);
     this.cable(this.branch.b, d, 0x4ade80);
     this.cable(origin, this.branch.b, 0x94a3b8);
     this.force(this.branch.b, this.branch.forces.fba, 0xfbbf24);
@@ -122,11 +130,17 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.force(this.branch.c, this.branch.forces.fc, 0xf87171);
     this.force(this.branch.g, this.branch.forces.fg, 0xa78bfa);
     this.force(origin, this.branch.reaction, 0xffffff);
+    const points = [origin, a, this.branch.b, this.branch.c, this.branch.g, d];
+    const extent = Math.max(...points.map((point) => point.magnitude()), 1);
+    this.controls.target.set(0, 0, extent * 0.35);
+    this.camera.position.set(extent * 2.2, -extent * 2.6, extent * 1.9);
+    this.controls.update();
   }
 
   ngOnDestroy(): void {
     this.renderer?.setAnimationLoop(null);
     this.controls?.dispose();
+    this.resizeObserver?.disconnect();
     this.group.clear();
     this.renderer?.dispose();
     this.renderer?.domElement.remove();
