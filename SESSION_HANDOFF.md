@@ -7,7 +7,7 @@
 - Branch: `codex/mission-05-release`.
 - Draft PR: [#9 — Mission 05: V1 integration and release readiness](https://github.com/dee276/physics-engineering-hub/pull/9).
 - PR target: `main`.
-- Latest commit: this Mission 06 implementation and release-readiness update (see Git history).
+- Latest commit: `5d77347` (`security: harden nginx runtime image`).
 - PR #9 must remain open and must not be merged by the implementation agent.
 - No tag or deployment was created.
 
