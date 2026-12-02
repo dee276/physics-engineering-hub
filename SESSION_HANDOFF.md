@@ -47,6 +47,15 @@
 - Public Pages activation, HTTPS enforcement verification, direct-route public smoke tests, and the
   first deployment are deferred until architect review. Rollback is disabling the workflow or
   redeploying a previously reviewed artifact; no Terraform or Docker public exposure is involved.
+- Architect follow-up tightened the production audit to fail at any severity and replaced the
+  previous non-blocking full audit with an explicit policy regression-tested in
+  `apps/frontend/scripts/audit-policy.mjs`. Only the ten documented moderate development packages
+  are excepted. The existing high `tar` finding is deliberately not approved, so the full security
+  gate remains red pending owner review or a compatible remediation. It is build/install-time and
+  absent from the static Pages artifact, but is not silently accepted.
+- Static fallback browser verification must record that GitHub Pages can return HTTP 404 for a deep
+  link while `404.html` loads Angular and renders the route correctly; HTTP status alone is not a
+  successful Pages smoke test.
 
 ## Current implementation state
 

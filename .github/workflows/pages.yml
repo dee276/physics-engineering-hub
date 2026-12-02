@@ -34,12 +34,16 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Production dependency security gate
-        run: npm audit --omit=dev --audit-level=high
-      - name: Record full dependency audit
+        run: npm audit --omit=dev --audit-level=low
+      - name: Run audit policy regression checks
+        run: node scripts/audit-policy.test.mjs
+      - name: Enforce full audit exception policy
         run: |
-          npm audit --audit-level=high || {
-            echo 'Full audit reports documented development-tool findings; production audit passed.'
-          }
+          set +e
+          npm audit --json > /tmp/npm-audit.json
+          audit_status=$?
+          set -e
+          node scripts/audit-policy.mjs /tmp/npm-audit.json "$audit_status"
       - name: Run strict type check
         run: npx tsc -p tsconfig.app.json --noEmit
       - name: Run headless tests
