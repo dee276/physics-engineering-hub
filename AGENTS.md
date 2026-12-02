@@ -58,6 +58,16 @@ unprivileged `nginx` user, and is mapped to host port 8080. Image updates requir
 digest review, clean build, SPA smoke test, and architect/product-owner review. Never mix
 distribution repositories or suppress vulnerability findings.
 
+The GitHub Pages workflow is [`.github/workflows/pages.yml`](.github/workflows/pages.yml). It builds
+the static Angular artifact with the `/physics-engineering-hub/` base href and a generated
+`404.html` SPA fallback, so direct route navigation works on Pages without changing local Docker
+routing. Pull requests run quality gates but never deploy. Only a successful `main` push or an
+explicit manual dispatch from `main` can deploy through the protected `github-pages` environment.
+The workflow uses locked `npm ci`, blocks production audit findings, inspects the generated artifact
+for source maps, credentials, and course documents, and pins official Actions to reviewed SHAs.
+Public Pages activation requires architect review; do not enable it, merge, or deploy from a draft
+PR.
+
 ## Release checklist
 
 1. Run the production build, full headless tests, and browser smoke checks.
@@ -86,8 +96,9 @@ Terraform fmt/init/validate/plan. npm audit still reports 11 findings (10 modera
 transitive); remediation is deferred because the suggested forced upgrade crosses an Angular CLI
 major. The final container review reduced the runtime image from 1 critical/8 high across 89
 packages and 29 MB to 0 critical/2 high across 26 packages and approximately 12 MB after supported
-Alpine upgrades; the remaining BusyBox/musl findings are upstream repository exceptions. Await
-final architect review and product-owner approval.
+Alpine upgrades; the remaining BusyBox/musl findings are upstream repository exceptions. Mission 07
+is now in progress on `codex/mission-07-deployment`; await architect review before merging or
+activating public Pages deployment.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and
 product owner provide the required approval and scope.

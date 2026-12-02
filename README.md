@@ -62,6 +62,33 @@ terraform plan
 Do not run `terraform apply`, deploy, or publish an image without approval. Runtime validation is
 environment-dependent when Docker or the Docker daemon is unavailable.
 
+## GitHub Pages deployment
+
+Mission 07 adds a reviewed GitHub Actions workflow at
+[.github/workflows/pages.yml](.github/workflows/pages.yml). It builds the browser artifact with
+`/physics-engineering-hub/` as its base href, preserves Angular's normal path routing, and copies
+`index.html` to `404.html` so GitHub Pages can recover direct links and refreshes without server
+rewrites. This keeps the local Docker/NGINX route behavior unchanged. Pull requests run the full
+quality and production-dependency security gates; only a successful `main` push or an explicit
+manual dispatch from `main` can upload and deploy the Pages artifact. Public Pages activation
+remains pending architect review.
+
+To reproduce the Pages artifact locally:
+
+```bash
+cd apps/frontend
+npm ci
+npm run build:pages
+cp dist/frontend/browser/index.html dist/frontend/browser/404.html
+```
+
+The published artifact is static frontend output only: it contains no backend, Docker/NGINX
+runtime, Node.js dependencies, source maps, credentials, or course documents. Before activation,
+verify the repository Pages source is GitHub Actions, HTTPS is enforced, and the `github-pages`
+environment is protected according to the repository's review policy. Rollback is performed by
+disabling the Pages workflow or redeploying a previously reviewed artifact; no Terraform change is
+involved.
+
 The runtime image is pinned to the inspected official `nginx:1-alpine-slim` digest, applies the
 selected Alpine repository's `apk upgrade --no-cache`, serves on container port 8080 as the
 unprivileged `nginx` user, and is mapped to host port 8080 by Compose/Terraform. To update it,
@@ -80,6 +107,7 @@ or suppress vulnerability findings.
       findings after supported Alpine upgrades.
 - [ ] Architect review and product-owner approval.
 - [ ] GitHub Actions checks for the latest PR update are green.
+- [ ] GitHub Pages workflow reviewed; public activation and first deployment remain pending.
 - [ ] No merge, tag, deployment, physical-validation claim, or hardware-connectivity claim.
 
 Mission 06 release-readiness evidence: 45/45 headless tests passed, the production build passed

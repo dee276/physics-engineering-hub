@@ -1,0 +1,78 @@
+name: Physics Engineering Hub Pages
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'codex/**'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Pages build and security gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Production dependency security gate
+        run: npm audit --omit=dev --audit-level=high
+      - name: Record full dependency audit
+        run: |
+          npm audit --audit-level=high || {
+            echo 'Full audit reports documented development-tool findings; production audit passed.'
+          }
+      - name: Run strict type check
+        run: npx tsc -p tsconfig.app.json --noEmit
+      - name: Run headless tests
+        run: npm test -- --watch=false --browsers=ChromeHeadless
+      - name: Build Pages artifact
+        run: npm run build:pages
+      - name: Add GitHub Pages SPA fallback
+        run: cp dist/frontend/browser/index.html dist/frontend/browser/404.html
+      - name: Inspect published artifact
+        run: |
+          test -f dist/frontend/browser/index.html
+          test -f dist/frontend/browser/404.html
+          ! find dist/frontend/browser -type f -name '*.map' | grep -q .
+          ! find dist/frontend/browser -type f \( -iname '*.pdf' -o -iname '*.doc' -o -iname '*.docx' \) | grep -q .
+          ! grep -RIEq '(BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|AKIA[0-9A-Z]{16})' dist/frontend/browser
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: apps/frontend/dist/frontend/browser
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: quality
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
