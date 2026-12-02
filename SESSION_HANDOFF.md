@@ -2,14 +2,14 @@
 
 ## Snapshot
 
-- Session endpoint: final container security remediation complete; ready for final architect and
-  product-owner review.
-- Branch: `codex/mission-05-release`.
-- Draft PR: [#9 — Mission 05: V1 integration and release readiness](https://github.com/dee276/physics-engineering-hub/pull/9).
+- Session endpoint: Mission 07 Pages deployment workflow implemented; awaiting architect review.
+- Branch: `codex/mission-07-deployment`.
+- Draft PR: pending creation for Mission 07.
 - PR target: `main`.
-- Latest commit: `5d77347` (`security: harden nginx runtime image`).
-- PR #9 must remain open and must not be merged by the implementation agent.
-- No tag or deployment was created.
+- Baseline commit: `63ca03f` (`Release Physics Engineering Hub v1.0.0 (#9)`).
+- PR #9 is merged; Mission 07 must target `main` through a separate draft PR.
+- Release `v1.0.0` targets merge commit `63ca03f1985d0fe6db863d35512a8911fbddd66c`.
+- No public Pages deployment was activated or performed.
 
 ## Completed missions
 
@@ -28,6 +28,36 @@
    including reaction, and moment residuals. Reports include setup metadata and catalog CSV export;
    concepts, training, settings, TI scaffolding, 2D, 3D, sandbox, and dashboard received bounded
    usability/accessibility improvements.
+7. Mission 07: added a SHA-pinned GitHub Pages workflow with locked installation, production audit
+   gate, strict type checking, headless tests, Pages base-href build, artifact inspection, and
+   generated `404.html` SPA fallback. The workflow validates pull requests but deploys only after
+   a successful `main` push or manual dispatch from `main`; public activation remains pending.
+
+## Mission 07 implementation
+
+- Pages URL, pending verification: `https://dee276.github.io/physics-engineering-hub/`.
+- Routing decision: retain Angular path routing and generate `404.html` from the built `index.html`.
+  GitHub Pages serves that fallback for direct links and refreshes, while local Docker continues to
+  use its existing Nginx `try_files` behavior. Hash routing was not needed.
+- The published artifact is built with `/physics-engineering-hub/` as its base href and is checked for
+  source maps, credentials, course documents, and unintended private material.
+- The workflow uses `npm ci`, blocks production dependency vulnerabilities, records the known
+  development-tool audit findings, runs type checking and 45 headless tests, and deploys only via
+  the protected `github-pages` environment with `pages: write` and `id-token: write` permissions.
+- Public Pages activation, HTTPS enforcement verification, direct-route public smoke tests, and the
+  first deployment are deferred until architect review. Rollback is disabling the workflow or
+  redeploying a previously reviewed artifact; no Terraform or Docker public exposure is involved.
+- Architect follow-up implemented the product-owner-approved temporary exception expiring
+  `2027-01-01T00:00:00Z`. The production audit fails at any severity. The full audit policy is
+  regression-tested in `apps/frontend/scripts/audit-policy.mjs` and permits only the exact current
+  advisory IDs, locked versions, node paths, and the two `@angular/cli@20.3.43 -> pacote@21.5.1`
+  paths for the documented ten moderate findings plus `tar@7.5.24`. Changed advisory IDs, versions,
+  paths, counts, malformed reports, audit errors, unknown findings, and critical findings fail.
+  The tar exception is build/install-time, absent from the static Pages artifact, and expires on the
+  stated date; it is not a blanket package-name approval.
+- Static fallback browser verification must record that GitHub Pages can return HTTP 404 for a deep
+  link while `404.html` loads Angular and renders the route correctly; HTTP status alone is not a
+  successful Pages smoke test.
 
 ## Current implementation state
 
@@ -146,19 +176,22 @@ path; it does not authorize deployment or change the scientific validity limits.
 
 ## Exact next steps
 
-1. Verify the working tree is clean on `codex/mission-05-release` and confirm the latest PR checks.
-2. Read the latest review state for [PR #9](https://github.com/dee276/physics-engineering-hub/pull/9)
-   and Mission 06 issue #10.
-3. Wait for architect review and product-owner approval.
-4. Address only explicitly requested review changes, preserving the scientific limits above.
-5. If approval is granted, follow the repository owner’s merge/release process separately; this
-   handoff does not authorize merge, tagging, deployment, or dependency upgrades.
+1. Verify the working tree is clean on `codex/mission-07-deployment` and confirm the draft PR checks.
+2. Have the architect review the Pages workflow, artifact security gate, routing fallback, and
+   documented production/development audit findings.
+3. If approved, merge the PR through the normal repository process; do not activate Pages from the
+   implementation agent.
+4. After approval, configure repository Pages source as GitHub Actions and verify HTTPS enforcement,
+   then allow the `main` workflow to deploy.
+5. Perform public smoke tests for `/`, every application route, lazy Three.js assets, refresh/deep
+   links, persistence, CSV export, and browser console errors. Record the actual URL and workflow
+   run before claiming deployment success.
 
 ## Resume commands
 
 ```bash
 cd /home/d3ed0c/projects/physics_engineering-hub
-git switch codex/mission-05-release
+git switch codex/mission-07-deployment
 git status --short --branch
 gh pr view 9 --repo dee276/physics-engineering-hub
 gh pr checks 9 --repo dee276/physics-engineering-hub
