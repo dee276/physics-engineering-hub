@@ -62,12 +62,22 @@ terraform plan
 Do not run `terraform apply`, deploy, or publish an image without approval. Runtime validation is
 environment-dependent when Docker or the Docker daemon is unavailable.
 
+The runtime image is pinned to the inspected official `nginx:1-alpine-slim` digest, applies the
+selected Alpine repository's `apk upgrade --no-cache`, serves on container port 8080 as the
+unprivileged `nginx` user, and is mapped to host port 8080 by Compose/Terraform. To update it,
+select a newly scanned official digest, update the `FROM` line in
+`infrastructure/docker/frontend.Dockerfile`, rebuild with `docker compose build --pull --no-cache`,
+run Docker Scout, and repeat the static SPA smoke test before review. Do not mix Alpine repositories
+or suppress vulnerability findings.
+
 ## Release checklist
 
 - [x] Production build, strict TypeScript check, full headless suite, and targeted browser smoke.
 - [x] 2D/3D scientific regressions, report metadata/export, local persistence, and accessibility
       status paths checked.
 - [x] Docker Compose production image build and Terraform fmt/init/validate/plan checked locally.
+- [x] Pinned non-root Nginx Slim image: 26 packages, approximately 12 MB, 0 critical and 2 high
+      findings after supported Alpine upgrades.
 - [ ] Architect review and product-owner approval.
 - [ ] GitHub Actions checks for the latest PR update are green.
 - [ ] No merge, tag, deployment, physical-validation claim, or hardware-connectivity claim.
@@ -79,6 +89,13 @@ feedback, settings unit preference, 2D/3D/sandbox numerical controls and equatio
 CSV/print actions. The product owner has also built and launched the Docker Compose application and
 accessed it on port 8080. `npm audit` remains an advisory risk with 11 findings (10 moderate and
 1 high transitive finding); no breaking forced upgrade was applied.
+
+Container security review: the prior `nginx:1-alpine` image scanned at 1 critical, 8 high, 10
+medium, 6 low, and 1 unspecified finding across 89 packages/29 MB. The selected pinned
+`nginx:1-alpine-slim` runtime scans at 0 critical, 2 high, 0 medium, and 0 low across 26
+packages/approximately 12 MB after `apk upgrade`. The remaining BusyBox and musl findings are
+upstream Alpine package exceptions with fixed versions not yet available in the selected supported
+repository; the final image is non-root and contains no Node.js build dependencies.
 
 ## Documentation and roadmap
 

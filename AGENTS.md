@@ -52,6 +52,12 @@ in this repository.
 `terraform validate`, and `terraform plan` only when the required local tools and Docker daemon are
 available. Never apply or deploy without explicit approval.
 
+The production image uses a pinned official `nginx:1-alpine-slim` digest, applies `apk upgrade
+--no-cache` from the selected Alpine repositories only, serves on container port 8080 as the
+unprivileged `nginx` user, and is mapped to host port 8080. Image updates require a new Scout scan,
+digest review, clean build, SPA smoke test, and architect/product-owner review. Never mix
+distribution repositories or suppress vulnerability findings.
+
 ## Release checklist
 
 1. Run the production build, full headless tests, and browser smoke checks.
@@ -78,7 +84,10 @@ The latest validation found 45/45 headless tests passing, a production build wit
 initial bundle, a passing strict TypeScript check, Docker Compose image build, and passing
 Terraform fmt/init/validate/plan. npm audit still reports 11 findings (10 moderate, 1 high
 transitive); remediation is deferred because the suggested forced upgrade crosses an Angular CLI
-major. Await final architect review and product-owner approval.
+major. The final container review reduced the runtime image from 1 critical/8 high across 89
+packages and 29 MB to 0 critical/2 high across 26 packages and approximately 12 MB after supported
+Alpine upgrades; the remaining BusyBox/musl findings are upstream repository exceptions. Await
+final architect review and product-owner approval.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and
 product owner provide the required approval and scope.
