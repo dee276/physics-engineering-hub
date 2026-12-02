@@ -62,6 +62,32 @@ path; it does not authorize deployment or change the scientific validity limits.
 - `npm audit`: 11 findings (10 moderate and 1 high transitive `tar` finding); no forced upgrade was
   applied because the suggested fix crosses to a breaking Angular CLI major.
 
+## Final security review
+
+- Production dependency audit: `npm audit --omit=dev` reports 0 vulnerabilities across 11
+  production packages.
+- Full audit: 10 moderate development-tool findings in `glob`/`minimatch` and related npm signing
+  and packaging paths, plus 1 high `tar` finding. The vulnerable tree is reached through
+  `@angular/cli@20.3.43 -> pacote@21.5.1`; the installed `tar` is `7.5.24`.
+- Compatibility investigation: Angular CLI 20.3.43 is the latest published Angular 20 CLI/build
+  line. `npm audit fix --dry-run` proposes a non-major tar remediation in the abstract, but the
+  complete remediation path requires `@angular/cli@22.3.0` and reports a breaking change. No
+  Angular-20-compatible tar/pacote update is available. `npm audit fix --force` was not run, and no
+  incompatible override was added.
+- Exposure and mitigation: the affected packages are build/install-time tooling and are absent
+  from the production Nginx image. The image was built and inspected successfully; it contains
+  static frontend assets and Nginx, with no `node`, `npm`, or `/app` build directory. Docker Scout
+  v1.27.0 is installed, but its CVE scan could not run because Docker authentication is required
+  in this environment. This is an owner follow-up, not evidence of a clean image scan.
+- Persistence/export smoke: a synthetic 31 cm 2D observation survived route navigation and appeared
+  in Reports; laboratory CSV and catalog CSV export actions were invoked; unit and compact-spacing
+  settings survived navigation. No synthetic observation is represented as physical evidence.
+- Final rerun: 45/45 tests, strict TypeScript, production build, and Docker Compose build passed;
+  PR CI passed Angular Build and Tests plus GitGuardian. No source dependency changes were needed.
+- Security release recommendation: acceptable for final architect and product-owner review with the
+  documented development-tool blocker and Docker Scout authentication follow-up. Do not merge,
+  tag, deploy, or force-upgrade until the owner accepts these risks and completes the final review.
+
 ## Known limitations and risks
 
 - 2D and 3D solvers are theoretical deterministic models; no physical apparatus validation,
