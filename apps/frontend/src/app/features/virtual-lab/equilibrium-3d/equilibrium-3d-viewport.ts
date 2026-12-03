@@ -15,6 +15,37 @@ import { Vector3 } from '../../../simulation/math/vector3';
 
 export type Equilibrium3DViewMode = 'apparatus' | 'geometry' | 'free-body';
 
+export interface Equilibrium3DCameraState {
+  position: THREE.Vector3;
+  quaternion: THREE.Quaternion;
+  zoom: number;
+  target: THREE.Vector3;
+}
+
+export function captureEquilibrium3DCameraState(
+  camera: THREE.PerspectiveCamera,
+  controls: Pick<OrbitControls, 'target'>,
+): Equilibrium3DCameraState {
+  return {
+    position: camera.position.clone(),
+    quaternion: camera.quaternion.clone(),
+    zoom: camera.zoom,
+    target: controls.target.clone(),
+  };
+}
+
+export function restoreEquilibrium3DCameraState(
+  camera: THREE.PerspectiveCamera,
+  controls: Pick<OrbitControls, 'target'>,
+  state: Equilibrium3DCameraState,
+): void {
+  camera.position.copy(state.position);
+  camera.quaternion.copy(state.quaternion);
+  camera.zoom = state.zoom;
+  controls.target.copy(state.target);
+  camera.updateProjectionMatrix();
+}
+
 @Component({
   selector: 'app-equilibrium-3d-viewport',
   imports: [],
@@ -34,6 +65,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
   private renderer!: THREE.WebGLRenderer;
   private controls!: OrbitControls;
   private resizeObserver!: ResizeObserver;
+  private hasInitialFit = false;
 
   ngAfterViewInit(): void {
     const container = this.viewport.nativeElement;
@@ -47,7 +79,9 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     container.appendChild(this.renderer.domElement);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.target.set(0, -0.15, 0);
-    this.controls.enableDamping = true;
+    // Keep OrbitControls state deterministic so scene rebuilds cannot replay a stale
+    // damping delta after restoring a user-selected camera viewpoint.
+    this.controls.enableDamping = false;
     this.scene.add(new THREE.HemisphereLight(0xc7d2fe, 0x111827, 2.2));
     const light = new THREE.DirectionalLight(0xffffff, 2.6);
     light.position.set(2, 4, 3);
@@ -58,6 +92,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.renderBranch();
     this.renderer.setAnimationLoop(() => {
       this.controls.update();
+      this.updateCameraStateAttribute();
       this.renderer.render(this.scene, this.camera);
     });
   }
@@ -76,6 +111,23 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
+  }
+
+  private updateCameraStateAttribute(): void {
+    const values = [
+      this.camera.position.x,
+      this.camera.position.y,
+      this.camera.position.z,
+      this.camera.quaternion.x,
+      this.camera.quaternion.y,
+      this.camera.quaternion.z,
+      this.camera.quaternion.w,
+      this.camera.zoom,
+      this.controls.target.x,
+      this.controls.target.y,
+      this.controls.target.z,
+    ];
+    this.viewport.nativeElement.dataset['cameraState'] = values.map((value) => value.toFixed(6)).join(',');
   }
 
   private toThree(vector: Vector3): THREE.Vector3 {
@@ -187,6 +239,21 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     ));
   }
 
+  private clearModel(): void {
+    this.group.traverse((object) => {
+      const renderable = object as THREE.Mesh | THREE.Line | THREE.Sprite;
+      if ('geometry' in renderable && renderable.geometry) renderable.geometry.dispose();
+      if ('material' in renderable && renderable.material) {
+        const materials = Array.isArray(renderable.material) ? renderable.material : [renderable.material];
+        for (const material of materials) {
+          if ('map' in material && material.map) (material.map as THREE.Texture).dispose();
+          material.dispose();
+        }
+      }
+    });
+    this.group.clear();
+  }
+
   private addApparatus(origin: Vector3, a: Vector3, d: Vector3, branch: Equilibrium3DBranch): void {
     const b = branch.b;
     const c = branch.c;
@@ -256,21 +323,49 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
   }
 
   private renderBranch(): void {
-    this.group.clear();
-    if (!this.branch) return;
+    const cameraState = this.hasInitialFit
+      ? captureEquilibrium3DCameraState(this.camera, this.controls)
+      : null;
+    this.clearModel();
+    if (!this.branch) {
+      this.hasInitialFit = true;
+      if (cameraState) restoreEquilibrium3DCameraState(this.camera, this.controls, cameraState);
+      return;
+    }
     const origin = new Vector3(0, 0, 0);
     if (this.mode === 'free-body') this.addFreeBody(this.branch);
     else if (this.mode === 'geometry') this.addGeometry(origin, this.aPoint, this.dPoint, this.branch);
     else this.addApparatus(origin, this.aPoint, this.dPoint, this.branch);
-    const points = [origin, this.aPoint, this.branch.b, this.branch.c, this.branch.g, this.dPoint];
-    const extent = Math.max(...points.map((point) => point.magnitude()), 1);
-    this.controls.target.set(0, -extent * 0.2, 0);
-    this.camera.position.set(extent * 1.8, extent * 1.45, extent * 2.0);
-    this.controls.update();
+    if (cameraState) {
+      restoreEquilibrium3DCameraState(this.camera, this.controls, cameraState);
+    } else {
+      this.fitToView();
+    }
+    this.hasInitialFit = true;
   }
 
   resetCamera(): void {
-    this.renderBranch();
+    this.fitToView();
+  }
+
+  fitToView(): void {
+    if (!this.camera || !this.controls || !this.branch) return;
+    const points = [
+      new Vector3(0, 0, 0),
+      this.aPoint,
+      this.branch.b,
+      this.branch.c,
+      this.branch.g,
+      this.dPoint,
+    ];
+    const extent = Math.max(...points.map((point) => point.magnitude()), 1);
+    this.controls.target.set(0, -extent * 0.2, 0);
+    this.camera.position.set(extent * 1.8, extent * 1.45, extent * 2.0);
+    this.camera.zoom = 1;
+    this.camera.lookAt(this.controls.target);
+    this.camera.updateProjectionMatrix();
+    this.controls.update();
+    this.hasInitialFit = true;
   }
 
   exportPng(filename = 'equilibrium-3d-figure.png'): void {
@@ -286,7 +381,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.renderer?.setAnimationLoop(null);
     this.controls?.dispose();
     this.resizeObserver?.disconnect();
-    this.group.clear();
+    this.clearModel();
     this.renderer?.dispose();
     this.renderer?.domElement.remove();
   }

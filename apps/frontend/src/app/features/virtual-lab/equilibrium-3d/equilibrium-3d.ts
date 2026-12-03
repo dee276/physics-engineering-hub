@@ -201,6 +201,10 @@ export class Equilibrium3D {
     this.viewport?.resetCamera();
   }
 
+  fitCamera(): void {
+    this.viewport?.fitToView();
+  }
+
   get casText(): string {
     return createTiNspireEquilibrium3DCasText(this.input);
   }

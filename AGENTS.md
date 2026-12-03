@@ -97,12 +97,13 @@ transitive); remediation is deferred because the suggested forced upgrade crosse
 major. The final container review reduced the runtime image from 1 critical/8 high across 89
 packages and 29 MB to 0 critical/2 high across 26 packages and approximately 12 MB after supported
 Alpine upgrades; the remaining BusyBox/musl findings are upstream repository exceptions. Mission 07
-remains pending architect review on its existing draft PR. Mission 08.1 is implemented on
+remains pending architect review on its existing draft PR. Mission 08.2 is implemented on
 `codex/mission-08-lab-visualization` in draft PR #14: the lab visualization now has a mechanically
 recognizable procedural 3D rig, compact camera framing, exact attachment geometry, all three view
-modes in both laboratories, and browser-verified PNG exports. The solvers, storage schema, report
-format, routes, and Pages security policy remain unchanged. Await architect review and product-owner
-acceptance before merging or activating public Pages deployment.
+modes in both laboratories, browser-verified PNG exports, and persistent camera position,
+orientation, zoom, and OrbitControls target across parameter and mode changes. The solvers, storage
+schema, report format, routes, and Pages security policy remain unchanged. Await architect review
+and product-owner acceptance before merging or activating public Pages deployment.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and
 product owner provide the required approval and scope.

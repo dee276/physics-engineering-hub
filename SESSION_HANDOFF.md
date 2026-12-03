@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- Session endpoint: Mission 08.1 mechanical realism and visual refinement implemented;
+- Session endpoint: Mission 08.2 camera state persistence implemented;
   awaiting architect and product-owner review.
 - Branch: `codex/mission-08-lab-visualization`.
 - Draft PR: #14, open against `main`.
@@ -42,6 +42,11 @@
    beam, socket, support frame, grooved pulley, cables, cylindrical load/counterweight masses, and
    compact camera framing. Removed the decorative mass below G so G remains an intrinsic centre of
    gravity. Made 2D SVG-to-PNG export reliable in browser validation.
+10. Mission 08.2: fixed camera resets caused by `renderBranch()` unconditionally reapplying the
+    default target and position from `ngOnChanges`. Scene rebuilds now snapshot and restore camera
+    position, quaternion, zoom, and OrbitControls target; initial fit and explicit Fit/Reset actions
+    are the only framing operations. Damping is disabled so stale OrbitControls deltas cannot drift
+    a restored viewpoint, and rebuilt Three.js resources are disposed.
 
 ## Mission 08 scientific baseline
 
@@ -58,7 +63,7 @@ uncertainty, calibration, or physical measurement is fabricated.
 
 ## Mission 08 validation
 
-- 47/47 headless tests passed, including the new full-precision 2D baselines.
+- 50/50 headless tests passed, including three camera-state regression tests.
 - Strict TypeScript check passed.
 - Production build passed with a 241.91 kB initial bundle; Three.js remains lazy-loaded.
 - Browser smoke passed for both laboratory routes, all three modes, 3D Y-up rendering, labels,
@@ -66,6 +71,9 @@ uncertainty, calibration, or physical measurement is fabricated.
   PNG exports were intercepted and decoded: 3D apparatus 599×558 (30,491 bytes) and 2D free-body
   1240×1160 (67,559 bytes), both with valid PNG signatures and no page errors. The remaining visual
   review is for architect/product-owner acceptance.
+- Browser camera regression passed after a non-default orbit: serialized camera position, quaternion,
+  zoom, and target remained identical through counterweights 500 → 700 → 900 → 500 g, all three
+  view modes, and anchor A modification. Fit to view and Reset view remained explicit actions.
 - No Docker/Terraform/security-policy changes were made. Pages base href, fallback, and public
   deployment behavior remain unchanged.
 

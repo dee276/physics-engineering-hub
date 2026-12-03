@@ -23,6 +23,7 @@
         <button type="button" [class.active]="viewMode === 'apparatus'" (click)="viewMode = 'apparatus'">Apparatus</button>
         <button type="button" [class.active]="viewMode === 'geometry'" (click)="viewMode = 'geometry'">Geometry</button>
         <button type="button" [class.active]="viewMode === 'free-body'" (click)="viewMode = 'free-body'">Free-body diagram</button>
+        <button type="button" (click)="fitCamera()">Fit to view</button>
         <button type="button" (click)="resetCamera()">Reset view</button>
         <button type="button" (click)="downloadFigure()">Export PNG</button>
       </div>
