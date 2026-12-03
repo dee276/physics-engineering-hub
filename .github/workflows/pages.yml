@@ -45,7 +45,6 @@ jobs:
           npm ls tar --all --json > /tmp/npm-ls-tar.json
           npm_ls_status=$?
           set -e
-          test "$npm_ls_status" -eq 0
           node scripts/audit-policy.mjs /tmp/npm-audit.json "$audit_status" package-lock.json /tmp/npm-ls-tar.json
       - name: Run strict type check
         run: npx tsc -p tsconfig.app.json --noEmit

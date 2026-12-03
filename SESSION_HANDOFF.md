@@ -344,6 +344,8 @@ not bypass audit gates or deploy manually.
   suite passes **8/8**, including clean-inventory acceptance and execution-error rejection. The
   policy accepts only an exact zero-finding report or the pre-migration locked exception inventory;
   it still rejects new findings, changed paths/versions, malformed reports, and audit failures.
+  The Pages workflow no longer treats `npm ls tar`'s expected missing-package exit status as a
+  failure when the clean post-migration audit path has no tar package to inspect.
   Strict TypeScript, production and Pages builds, generated fallback/artifact checks,
   and the Docker build remain passing. Terraform formatting, initialization, validation and plan
   were run without apply.
