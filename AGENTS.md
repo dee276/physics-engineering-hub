@@ -97,7 +97,7 @@ transitive); remediation is deferred because the suggested forced upgrade crosse
 major. The final container review reduced the runtime image from 1 critical/8 high across 89
 packages and 29 MB to 0 critical/2 high across 26 packages and approximately 12 MB after supported
 Alpine upgrades; the remaining BusyBox/musl findings are upstream repository exceptions. Mission 07
-remains pending architect review on its existing draft PR. Mission 08.2 is implemented on
+remains pending architect review on its existing draft PR. Mission 08.4 is implemented on
 `codex/mission-08-lab-visualization` in draft PR #14: the lab visualization now has a mechanically
 recognizable procedural 3D rig, compact camera framing, exact attachment geometry, all three view
 modes in both laboratories, browser-verified PNG exports, and persistent camera position,
@@ -111,6 +111,14 @@ isometric framing. The free-body view isolates rigid rod OB and labels O/B/C/G a
 solver force magnitudes in N, and Cartesian reaction components. Geometry dimensions were moved to
 avoid overlap, and browser checks covered non-default Fit versus Reset, persistence, narrow layout,
 and decoded PNG export.
+
+Mission 08.4 completed security and deployment-readiness investigation without changing
+dependencies, application behavior, or security policy. Angular CLI 20.3.43 with pacote 21.5.3
+cannot consume a fixed tar 8.x release without an Angular CLI 22 migration; this blocker and its
+separate migration plan are recorded in SESSION_HANDOFF.md. The pinned official nginx:1-alpine-slim
+runtime was rebuilt with supported apk upgrades and scanned at 0 critical, 2 high, 0 medium, 0 low
+across 26 packages and 12 MB; only upstream musl and BusyBox fixes remain unavailable in the
+selected repository.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and
 product owner provide the required approval and scope.

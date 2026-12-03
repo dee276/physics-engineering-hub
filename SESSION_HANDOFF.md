@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- Session endpoint: Mission 08.3 free-body diagram and camera controls implemented;
+- Session endpoint: Mission 08.4 security remediation and public-deployment readiness investigated;
   awaiting architect and product-owner review.
 - Branch: `codex/mission-08-lab-visualization`.
 - Draft PR: #14, open against `main`.
@@ -53,6 +53,13 @@
     vectors with N magnitudes, Cartesian reaction components without a duplicate resultant, and a
     scale legend. Geometry dimension annotations were repositioned to avoid overlap. No solver,
     report, storage, route, dependency, or security-policy changes were made.
+12. Mission 08.4: investigated the current npm audit inventory and dry-run remediation, confirmed
+    that Angular CLI 20.3.43/pacote 21.5.3 cannot consume a fixed tar 8.x release without an
+    Angular CLI 22 migration, and deliberately made no forced upgrade or override. Rebuilt the
+    pinned official Nginx runtime with supported `apk upgrade`, refreshed Docker Scout evidence,
+    and validated Pages artifact security, base href, SPA fallback, Docker smoke behavior, and
+    Terraform fmt/validate/plan. No application, solver, report, storage, dependency, or policy
+    behavior changed.
 
 ## Mission 08 scientific baseline
 
@@ -168,16 +175,16 @@ path; it does not authorize deployment or change the scientific validity limits.
 - Exposure and mitigation: the affected packages are build/install-time tooling and are absent
   from the production Nginx image. The image was built and inspected successfully; it contains
   static frontend assets and Nginx, with no `node`, `npm`, or `/app` build directory. Docker Scout
-  v1.27.0 is installed, but its CVE scan could not run because Docker authentication is required
-  in this environment. This is an owner follow-up, not evidence of a clean image scan.
+  v1.27.0 is installed; Mission 08.4 refreshed the image and completed a Scout scan. See the
+  Mission 08.4 container audit below for the current 0C/2H/0M/0L result.
 - Persistence/export smoke: a synthetic 31 cm 2D observation survived route navigation and appeared
   in Reports; laboratory CSV and catalog CSV export actions were invoked; unit and compact-spacing
   settings survived navigation. No synthetic observation is represented as physical evidence.
 - Mission 08.3 rerun: 51/51 tests, strict TypeScript, production build, and browser controls passed;
   PR CI passed Angular Build and Tests plus GitGuardian. No source dependency changes were needed.
-- Security release recommendation: acceptable for final architect and product-owner review with the
-  documented development-tool blocker and Docker Scout authentication follow-up. Do not merge,
-  tag, deploy, or force-upgrade until the owner accepts these risks and completes the final review.
+- Security release recommendation at this stage: retain the draft PR while the documented npm and
+  upstream Alpine blockers receive architect/product-owner decisions. Do not merge, tag, deploy, or
+  force-upgrade.
 
 ## Final container security remediation
 
@@ -210,6 +217,68 @@ path; it does not authorize deployment or change the scientific validity limits.
 - Final security recommendation: zero critical vulnerabilities was achieved and the high count was
   reduced from 8 to 2. Final owner/architect acceptance is required for the two upstream package
   exceptions before merge, tag, or deployment.
+
+## Mission 08.4 security and release-readiness record
+
+### Dependency audit
+
+- `npm audit --omit=dev --audit-level=low`: 0 production vulnerabilities across 11 production
+  packages.
+- Full current audit: 11 findings, 10 moderate and 1 high, with 0 critical. The high finding is
+  tar advisory 1251319 (`GHSA-xm6h-2993-3ch9`) in `tar@7.5.24`; the moderate findings are the
+  documented npm CLI/glob/minimatch/tuf/sigstore paths.
+- `npm audit fix --dry-run --json` was inspected. The only complete remediation proposed by npm
+  is `@angular/cli@22.3.0`, a major upgrade. Registry checks confirm Angular CLI 20.3.43 is the
+  latest Angular 20 release, pacote 21.5.3 is the newest pacote 21 release, and pacote 21.5.3
+  declares `tar ^7.4.3`; the latest tar 7.x is 7.5.24. No Angular-20-compatible fixed tar path
+  exists. `npm audit fix --force` was not run, no override was added, and the audit policy was not
+  weakened.
+- Migration plan if approved later: create a separate Angular 22 branch; update Angular framework,
+  CLI/build/compiler packages together; regenerate the lockfile with `npm ci`; review standalone
+  component, builder, TypeScript, and router changes; rerun all 51 scientific/UI tests, numerical
+  baselines, Pages artifact inspection, Docker build, and browser regression before reconsidering
+  PR #14. This mission does not authorize that migration.
+
+### Container audit
+
+- Official base digest remains `nginx:1-alpine-slim@sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc`; `docker pull` confirmed it is current.
+- `docker compose build --pull --no-cache` passed. Supported repositories upgraded zlib to 1.4-r0
+  and OpenSSL to 3.5.10-r0. Final Docker Scout scan of the rebuilt image: 0 critical, 2 high,
+  0 medium, 0 low; 26 packages; 12 MB. Remaining highs are musl 1.2.6-r3
+  (CVE-2026-107891, fixed 1.2.6-r6) and BusyBox 1.37.0-r32 (CVE-2026-140044, fixed
+  1.38.0-r9). Scout reports no better supported tag recommendation. No repository mixing,
+  suppression, or unsupported package override was used.
+- Docker smoke passed with Nginx syntax valid, configured user `nginx`, HTTP 200 for root and the
+  3D deep route, and identical root/deep fallback SHA-256 bodies. Node/npm/build dependencies are
+  absent from the final runtime image.
+
+### Pages and release validation
+
+- `npm run build:pages` passed with the `/physics-engineering-hub/` base href. Generated `404.html`
+  matches `index.html`; artifact inspection found 24 files and no source maps, course documents,
+  or credential patterns. GitHub Pages deep links may return HTTP 404 while this fallback renders
+  Angular correctly; status alone is not a successful route test.
+- Browser validation on the rebuilt local runtime loaded `/virtual-lab/equilibrium-3d`, preserved
+  the 0.2022 m height and 1.04e-10 N·m residual baselines, and preserved camera state across
+  Apparatus, Geometry, and Free-body modes. Existing Mission 08.3 browser evidence covers all
+  camera presets, Fit/Reset, PNG export, narrow viewport, and 500/700/900/500 g persistence.
+- 51/51 headless tests, strict TypeScript, production build (241.91 kB initial bundle), Docker
+  build/smoke, and Terraform fmt/init/validate/plan passed. Terraform plan remains non-empty
+  because applying the local Docker deployment would replace the container; no apply was run.
+
+### Release recommendation and rollback
+
+Release is not recommended for public deployment yet. The Pages artifact and runtime are otherwise
+ready, but the full npm gate remains blocked by the documented Angular-major tar path, and the
+runtime retains two upstream Alpine high findings. The draft PR must remain open for architect and
+product-owner decisions.
+
+After separate approval: merge through protected review, verify the successful `main` Pages workflow,
+confirm HTTPS enforcement, smoke-test `/`, `/virtual-lab/equilibrium-2d`,
+`/virtual-lab/equilibrium-3d`, lazy assets, refresh/deep links, storage, CSV/PNG exports, and
+console errors. Record the deployed commit and URL. Roll back by disabling the Pages workflow or
+redeploying the last reviewed successful artifact/commit through the same protected workflow; do
+not bypass audit gates or deploy manually.
 
 ## Known limitations and risks
 
