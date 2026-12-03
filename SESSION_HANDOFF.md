@@ -280,30 +280,6 @@ path; it does not authorize deployment or change the scientific validity limits.
   build/smoke, and Terraform fmt/init/validate/plan passed. Terraform plan remains non-empty
   because applying the local Docker deployment would replace the container; no apply was run.
 
-### Mission 08.1 mechanical realism refinement
-
-- Reworked the 3D apparatus visuals without changing solver coordinates or parameters. The scene
-  now presents OB as a rectangular graduated rule with edge rails, O as a ball-and-socket support,
-  A/D as framed eyelet attachments, D as a grooved pulley with an aligned axle, and C/D loads as
-  suspended hanger assemblies. G remains a centre-of-gravity marker only; no decorative mass was
-  added at G. Cable segments continue to terminate at the exact scientific attachment points.
-- Existing Apparatus, Geometry, and Free-body modes remain available. The view-mode and camera
-  persistence tests still pass, and the browser pass independently loaded all three modes in both
-  laboratories. 3D export produced a non-empty PNG data URL; the existing 2D exporter produced a
-  blob-backed PNG URL. The 2D theoretical baselines remained 30.184, 20.192, and 15.153 cm, and
-  the 3D nominal baseline remained |yB| = 0.2022 m with a 1.04e-10 N·m residual.
-- Validation after the visual change: 51/51 headless tests, strict TypeScript, production and
-  Pages builds, artifact security inspection, Docker Compose build, non-root Nginx smoke test,
-  SPA fallback, and targeted desktop browser checks passed. Docker Scout remains 0 critical, 2
-  high, 0 medium, 0 low across 26 runtime packages and 12 MB; the two upstream Alpine findings
-  are unchanged (musl CVE-2026-107891 and BusyBox CVE-2026-140044). Production npm audit remains
-  clean. The existing full-audit exception policy regression tests pass, but the live full audit
-  currently exits with 11 findings and the policy rejects changed advisory IDs; this was not
-  altered in a visualization-only mission.
-- No dependency, security-policy, solver, storage, route, report, or deployment workflow changes
-  were made. The temporary Docker validation container was removed. Final review remains blocked
-  only by the existing security findings and required architect/product-owner approval.
-
 ### Release recommendation and rollback
 
 Release is not recommended for public deployment yet. The Pages artifact and runtime are otherwise
