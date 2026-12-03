@@ -19,8 +19,15 @@
   <div class="experiment-layout">
     <section class="panel simulation-panel">
       <h2>Three-dimensional apparatus</h2>
-      <app-equilibrium-3d-viewport [branch]="branch" [aPoint]="input.a" [dPoint]="input.dPoint" />
-      <p class="legend">O support · B ring · A and D cable anchors · C load · G rule center</p>
+      <div class="view-toolbar" role="group" aria-label="3D figure view mode">
+        <button type="button" [class.active]="viewMode === 'apparatus'" (click)="viewMode = 'apparatus'">Apparatus</button>
+        <button type="button" [class.active]="viewMode === 'geometry'" (click)="viewMode = 'geometry'">Geometry</button>
+        <button type="button" [class.active]="viewMode === 'free-body'" (click)="viewMode = 'free-body'">Free-body diagram</button>
+        <button type="button" (click)="resetCamera()">Reset view</button>
+        <button type="button" (click)="downloadFigure()">Export PNG</button>
+      </div>
+      <app-equilibrium-3d-viewport [branch]="branch" [aPoint]="input.a" [dPoint]="input.dPoint" [mode]="viewMode" />
+      <p class="legend">World axes: Y is vertical · O support · B ring · A/D anchors · C load · G centre of gravity. Labels and dimensions are schematic overlays; solved attachment coordinates remain exact.</p>
     </section>
 
     <aside class="panel controls">

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Vector3 } from '../../../simulation/math/vector3';
 import {
@@ -15,7 +15,7 @@ import {
   equilibrium3DStorageKey,
   Equilibrium3DMeasurementStore,
 } from '../../../simulation/measurements/equilibrium-3d-store';
-import { Equilibrium3DViewport } from './equilibrium-3d-viewport';
+import { Equilibrium3DViewMode, Equilibrium3DViewport } from './equilibrium-3d-viewport';
 
 type SensitivityParameter = 'ba' | 'oc' | 'ruleCenterDistance';
 
@@ -26,6 +26,8 @@ type SensitivityParameter = 'ba' | 'oc' | 'ruleCenterDistance';
   styleUrl: './equilibrium-3d.scss',
 })
 export class Equilibrium3D {
+  @ViewChild(Equilibrium3DViewport) private viewport?: Equilibrium3DViewport;
+  viewMode: Equilibrium3DViewMode = 'apparatus';
   ax = 0.8;
   ay = 0.05;
   az = 0.24;
@@ -191,6 +193,14 @@ export class Equilibrium3D {
     URL.revokeObjectURL(url);
   }
 
+  downloadFigure(): void {
+    this.viewport?.exportPng(`equilibrium-3d-${this.viewMode}.png`);
+  }
+
+  resetCamera(): void {
+    this.viewport?.resetCamera();
+  }
+
   get casText(): string {
     return createTiNspireEquilibrium3DCasText(this.input);
   }
@@ -214,6 +224,7 @@ export class Equilibrium3D {
     this.counterweight = 0.5;
     this.sensitivityParameter = 'ba';
     this.selectedBranchIndex = 0;
+    this.viewMode = 'apparatus';
     this.clearMeasurements();
     this.loadMeasurements();
   }

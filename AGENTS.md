@@ -90,14 +90,18 @@ The product owner successfully built and launched the application locally with D
 accessed it on port 8080. The exact current state, completed missions, remaining work, limitations,
 and resume procedure are recorded in [SESSION_HANDOFF.md](SESSION_HANDOFF.md).
 
-The latest validation found 45/45 headless tests passing, a production build with a 241.91 kB
+The latest validation found 47/47 headless tests passing, a production build with a 241.91 kB
 initial bundle, a passing strict TypeScript check, Docker Compose image build, and passing
 Terraform fmt/init/validate/plan. npm audit still reports 11 findings (10 moderate, 1 high
 transitive); remediation is deferred because the suggested forced upgrade crosses an Angular CLI
 major. The final container review reduced the runtime image from 1 critical/8 high across 89
 packages and 29 MB to 0 critical/2 high across 26 packages and approximately 12 MB after supported
 Alpine upgrades; the remaining BusyBox/musl findings are upstream repository exceptions. Mission 07
-is now in progress on `codex/mission-07-deployment`; await architect review before merging or
+remains pending architect review on its existing draft PR. Mission 08 is in progress on
+`codex/mission-08-lab-visualization`: the lab visualization branch adds full-precision 2D baseline
+regressions, procedural 3D apparatus geometry, explicit apparatus/geometry/free-body modes, and
+PNG figure export controls without changing the solvers, storage schema, report format, routes, or
+Pages security policy. Await architect review and product-owner acceptance before merging or
 activating public Pages deployment.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and

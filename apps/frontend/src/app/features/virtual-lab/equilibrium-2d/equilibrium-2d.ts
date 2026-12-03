@@ -23,6 +23,7 @@ import {
   styleUrl: './equilibrium-2d.scss',
 })
 export class Equilibrium2d {
+  viewMode: 'apparatus' | 'geometry' | 'free-body' = 'apparatus';
   a = 1.05;
   r = 0.6;
 
@@ -165,6 +166,40 @@ export class Equilibrium2d {
     link.download = 'equilibrium-2d-report.csv';
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  downloadFigure(): void {
+    const svg = this.viewMode === 'free-body'
+      ? document.querySelector<SVGSVGElement>('app-free-body-diagram svg')
+      : document.querySelector<SVGSVGElement>('.figure-export-target');
+    if (!svg) return;
+    const copy = svg.cloneNode(true) as SVGSVGElement;
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    const source = new XMLSerializer().serializeToString(copy);
+    const image = new Image();
+    const svgUrl = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }));
+    image.onload = () => {
+      URL.revokeObjectURL(svgUrl);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1240;
+      canvas.height = 1160;
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      context.fillStyle = '#f8fafc';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const link = document.createElement('a');
+        link.download = `equilibrium-2d-${this.viewMode}.png`;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }, 'image/png');
+    };
+    image.onerror = () => URL.revokeObjectURL(svgUrl);
+    image.src = svgUrl;
   }
 
   get sensitivityResults() {

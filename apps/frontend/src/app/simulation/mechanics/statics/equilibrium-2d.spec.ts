@@ -46,6 +46,30 @@ describe('2D Static Equilibrium', () => {
     expect(second.h).toBeLessThan(first.h);
   });
 
+  it('preserves the ING150 nominal full-precision height baselines', () => {
+    const expectedHeights = new Map([
+      [0.5, 0.30183717134610527],
+      [0.7, 0.20192203025321934],
+      [0.9, 0.15152613949253813],
+    ]);
+
+    for (const [counterweight, expected] of expectedHeights) {
+      const result = solveEquilibrium2D({ ...nominal, counterweight });
+
+      expect(result.h).toBeCloseTo(expected, 12);
+      expect((result.h * 100).toFixed(3)).toBe(
+        counterweight === 0.5 ? '30.184' : counterweight === 0.7 ? '20.192' : '15.153',
+      );
+    }
+  });
+
+  it('preserves the alternate support-distance baseline', () => {
+    const result = solveEquilibrium2D({ ...nominal, a: 1.1025 });
+
+    expect(result.h).toBeCloseTo(0.310054947174107, 12);
+    expect((result.h * 100).toFixed(3)).toBe('31.005');
+  });
+
   it('should reject invalid geometry', () => {
     expect(() =>
       solveEquilibrium2D({

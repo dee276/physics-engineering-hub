@@ -2,9 +2,10 @@
 
 ## Snapshot
 
-- Session endpoint: Mission 07 Pages deployment workflow implemented; awaiting architect review.
-- Branch: `codex/mission-07-deployment`.
-- Draft PR: pending creation for Mission 07.
+- Session endpoint: Mission 08 virtual laboratory realism and scientific visualization implemented;
+  awaiting architect and product-owner review.
+- Branch: `codex/mission-08-lab-visualization`.
+- Draft PR: to be opened against `main` after final validation.
 - PR target: `main`.
 - Baseline commit: `63ca03f` (`Release Physics Engineering Hub v1.0.0 (#9)`).
 - PR #9 is merged; Mission 07 must target `main` through a separate draft PR.
@@ -32,6 +33,38 @@
    gate, strict type checking, headless tests, Pages base-href build, artifact inspection, and
    generated `404.html` SPA fallback. The workflow validates pull requests but deploys only after
    a successful `main` push or manual dispatch from `main`; public activation remains pending.
+
+8. Mission 08: added full-precision 2D nominal baselines before visualization changes; procedural
+   Three.js graduated rod, joint, ring, cables, pulley, loads, gravity markers, labels, dimensions,
+   world-Y-up camera framing, and force arrows; Apparatus, Geometry, and Free-body diagram modes to
+   both labs; improved the 2D height ruler and angle overlays; and PNG figure export controls without
+   changing scientific solvers, defaults, storage keys, report formats, or public routes. No ING150
+   report or security policy was modified.
+
+## Mission 08 scientific baseline
+
+The 2D nominal baseline is `a=1.05 m`, `r=0.6 m`, `m=0.5 kg`, `g=9.81 m/s²`, no hangers. Full-
+precision solver heights remain 0.30183717134610527 m, 0.20192203025321934 m, and
+0.15152613949253813 m for counterweights 0.5, 0.7, and 0.9 kg; displayed values remain 30.184,
+20.192, and 15.153 cm. The `a=1.1025 m`, `mc=0.5 kg` baseline remains 0.310054947174107 m and
+31.005 cm. Existing independent 3D branch/force/moment regressions continue to pass unchanged.
+
+The visualization distinguishes solved theoretical geometry and forces from locally entered
+observations. PNG figures are generated from the active apparatus, geometry, or free-body view and
+are suitable for report assembly after opening and checking the downloaded file. No synthetic noise,
+uncertainty, calibration, or physical measurement is fabricated.
+
+## Mission 08 validation
+
+- 47/47 headless tests passed, including the new full-precision 2D baselines.
+- Strict TypeScript check passed.
+- Production build passed with a 241.91 kB initial bundle; Three.js remains lazy-loaded.
+- Browser smoke passed for both laboratory routes, all three modes, 3D Y-up rendering, labels,
+  dimensions, force arrows, persistence-compatible controls, and export controls. The integrated
+  browser download event did not expose a file handle for the SVG-to-PNG path, so final PNG byte/
+  dimension inspection should be repeated in the owner’s browser before report submission.
+- No Docker/Terraform/security-policy changes were made. Pages base href, fallback, and public
+  deployment behavior remain unchanged.
 
 ## Mission 07 implementation
 
@@ -80,7 +113,7 @@ path; it does not authorize deployment or change the scientific validity limits.
 
 - `npm run build`: passed; production initial bundle was 241.91 kB and below the 500 kB budget.
 - `npx tsc -p tsconfig.app.json --noEmit`: passed.
-- `npm test -- --watch=false --browsers=ChromeHeadless`: passed, 45/45 tests.
+- `npm test -- --watch=false --browsers=ChromeHeadless`: passed, 47/47 tests.
 - Browser smoke and targeted interactions passed: Problem Solver default/resultant and explicit
   force editing, Concepts answer reveal, Training wrong-answer feedback, Settings hidden units,
   2D numeric controls/equations, 3D coordinates/equations, Sandbox numeric controls/equations,

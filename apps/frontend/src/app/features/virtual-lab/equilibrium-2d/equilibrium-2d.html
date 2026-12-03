@@ -10,7 +10,14 @@
       <section class="panel simulation-panel">
         <h2>Experimental setup</h2>
 
-        <svg viewBox="0 0 620 580" class="experiment-svg">
+        <div class="view-toolbar" role="group" aria-label="2D figure view mode">
+          <button type="button" [class.active]="viewMode === 'apparatus'" (click)="viewMode = 'apparatus'">Apparatus</button>
+          <button type="button" [class.active]="viewMode === 'geometry'" (click)="viewMode = 'geometry'">Geometry</button>
+          <button type="button" [class.active]="viewMode === 'free-body'" (click)="viewMode = 'free-body'">Free-body diagram</button>
+          <button type="button" (click)="downloadFigure()">Export PNG</button>
+        </div>
+
+        <svg viewBox="0 0 620 580" class="experiment-svg figure-export-target" [attr.aria-label]="viewMode === 'geometry' ? '2D equilibrium geometry and dimensions' : '2D equilibrium apparatus'">
           <defs>
             <pattern id="lab-grid" width="20" height="20" patternUnits="userSpaceOnUse">
               <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#26354a" stroke-width="0.5" />
@@ -179,6 +186,18 @@
 
           <!-- Height label -->
           <text x="580" [attr.y]="(supportY + ringY) / 2" fill="#fbbf24">h</text>
+          @for (tick of [0, 0.25, 0.5, 0.75, 1]; track tick) {
+            <line
+              x1="562"
+              [attr.y1]="supportY + (ringY - supportY) * tick"
+              x2="578"
+              [attr.y2]="supportY + (ringY - supportY) * tick"
+              stroke="#fbbf24"
+              stroke-width="1"
+            />
+          }
+          <text x="580" [attr.y]="supportY + 12" fill="#fbbf24" font-size="10">0</text>
+          <text x="580" [attr.y]="ringY - 4" fill="#fbbf24" font-size="10">{{ (current.h * 100).toFixed(1) }} cm</text>
           <!-- Cable labels -->
           <text
             [attr.x]="(leftX + ringX) / 2"
@@ -195,6 +214,25 @@
           >
             T₂
           </text>
+
+          @if (viewMode === 'geometry') {
+            <path
+              [attr.d]="'M ' + (ringX - 36) + ' ' + supportY + ' A 36 36 0 0 1 ' + ringX + ' ' + (supportY + 36)"
+              fill="none"
+              stroke="#fbbf24"
+              stroke-width="2"
+            />
+            <text [attr.x]="ringX - 28" [attr.y]="supportY + 28" fill="#fbbf24">α</text>
+            <path
+              [attr.d]="'M ' + (ringX + 36) + ' ' + supportY + ' A 36 36 0 0 0 ' + ringX + ' ' + (supportY + 36)"
+              fill="none"
+              stroke="#4ade80"
+              stroke-width="2"
+            />
+            <text [attr.x]="ringX + 28" [attr.y]="supportY + 28" fill="#4ade80">θ</text>
+            <text x="420" y="550" fill="#fbbf24">h = {{ (current.h * 100).toFixed(3) }} cm</text>
+            <text x="28" y="550" fill="#e2e8f0">r = {{ r.toFixed(3) }} m · a = {{ a.toFixed(3) }} m</text>
+          }
         </svg>
 
         <div class="live-results">
@@ -317,7 +355,9 @@
     </div>
   </section>
 
-  <app-free-body-diagram [forces]="forces" />
+  @if (viewMode === 'free-body') {
+    <app-free-body-diagram [forces]="forces" />
+  }
   <section class="panel">
     <h2>Theoretical results</h2>
     <p class="equation-note">

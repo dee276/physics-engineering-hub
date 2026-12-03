@@ -7,10 +7,12 @@ scientific interface while keeping equations in framework-independent modules.
 ## Implemented V1 features
 
 - ING150-inspired 2D three-force equilibrium laboratory with SVG apparatus, free-body diagram,
-  SI units, hanger-convention toggle, local measurements, and CSV report export.
+  SI units, hanger-convention toggle, local measurements, CSV report export, graduated height ruler,
+  angle overlays, view modes, and PNG figure export.
 - Framework-independent 3D equilibrium model with sphere-constrained geometry, admissible branch
   selection, force/moment residuals, independent load and counterweight hanger controls, report
-  export, and TI-Nspire CAS scaffolding.
+  export, TI-Nspire CAS scaffolding, procedural graduated rod/pulley/load geometry, world-Y-up
+  camera controls, labels, dimensions, view modes, and PNG figure export.
 - Guided problem-solving tools for resultant force, moment, 2D equilibrium, constant acceleration,
   and Newton's second law.
 - Concepts, training, settings, sandbox, report catalog, and TI-Nspire screens with browser-safe
@@ -113,6 +115,8 @@ or suppress vulnerability findings.
 - [x] Production build, strict TypeScript check, full headless suite, and targeted browser smoke.
 - [x] 2D/3D scientific regressions, report metadata/export, local persistence, and accessibility
       status paths checked.
+- [x] Mission 08 visualization update: full-precision 2D baseline regressions, apparatus/geometry/
+      free-body modes, procedural 3D apparatus, instrument overlays, and PNG export paths.
 - [x] Docker Compose production image build and Terraform fmt/init/validate/plan checked locally.
 - [x] Pinned non-root Nginx Slim image: 26 packages, approximately 12 MB, 0 critical and 2 high
       findings after supported Alpine upgrades.
@@ -135,6 +139,12 @@ medium, 6 low, and 1 unspecified finding across 89 packages/29 MB. The selected 
 packages/approximately 12 MB after `apk upgrade`. The remaining BusyBox and musl findings are
 upstream Alpine package exceptions with fixed versions not yet available in the selected supported
 repository; the final image is non-root and contains no Node.js build dependencies.
+
+Mission 08 validation records 47/47 headless tests passing, a passing strict TypeScript check and
+production build with the same 241.91 kB initial bundle, and browser verification of both lab routes,
+all view modes, Y-up 3D rendering, labels, dimensions, and export controls. Export files should be
+opened as PNGs before inclusion in the LaTeX report; they are figures of simulated/theoretical
+results, not physical measurements. Public Pages routing and its security policy were not changed.
 
 ## Documentation and roadmap
 
