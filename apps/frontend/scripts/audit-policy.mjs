@@ -70,7 +70,12 @@ export function evaluateAudit(report, auditExitCode = 0, lockfile, now = new Dat
   }
   const counts = report.metadata.vulnerabilities;
   const countTotal = ['info', 'low', 'moderate', 'high', 'critical'].reduce((total, severity) => total + Number(counts[severity] ?? 0), 0);
-  if (counts.total !== countTotal || counts.total !== expectedNames.length) errors.push('npm audit metadata counts do not match the approved exception inventory.');
+  if (counts.total !== countTotal) errors.push('npm audit metadata counts do not match the reported vulnerability inventory.');
+  if (counts.total !== 0 && counts.total !== expectedNames.length) errors.push('npm audit metadata counts do not match the approved exception inventory.');
+  if (auditExitCode !== 0 && counts.total === 0) errors.push('npm audit reported a clean inventory with a nonzero exit code.');
+  if (counts.total === 0 && Object.keys(vulnerabilities).length === 0 && errors.length === 0) {
+    return { ok: true, errors: [] };
+  }
   if (sorted(Object.keys(vulnerabilities)).join('|') !== sorted(expectedNames).join('|')) errors.push('npm audit package inventory differs from the approved exception inventory.');
   for (const [packageName, expected] of Object.entries(exceptionPolicy.entries)) {
     const finding = vulnerabilities[packageName];

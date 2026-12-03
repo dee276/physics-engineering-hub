@@ -341,7 +341,10 @@ not bypass audit gates or deploy manually.
   recorded full-precision B coordinates, cable lengths, tensions, reaction/force vectors, and
   moment residuals in this handoff; no simulation source changed.
 - Production and full `npm audit` both report **0 vulnerabilities**; the audit-policy regression
-  suite passes. Strict TypeScript, production and Pages builds, generated fallback/artifact checks,
+  suite passes **8/8**, including clean-inventory acceptance and execution-error rejection. The
+  policy accepts only an exact zero-finding report or the pre-migration locked exception inventory;
+  it still rejects new findings, changed paths/versions, malformed reports, and audit failures.
+  Strict TypeScript, production and Pages builds, generated fallback/artifact checks,
   and the Docker build remain passing. Terraform formatting, initialization, validation and plan
   were run without apply.
 - The saved-observation storage schema and CSV/report export code are unchanged from `deea0a5`;
