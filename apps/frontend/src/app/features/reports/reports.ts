@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { KeyValuePipe } from '@angular/common';
 import {
   exportLocalReportCatalogCsv,
@@ -10,6 +10,7 @@ import {
   selector: 'app-reports',
   imports: [KeyValuePipe],
   templateUrl: './reports.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reports.scss',
 })
 export class Reports {

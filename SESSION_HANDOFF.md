@@ -294,6 +294,38 @@ console errors. Record the deployed commit and URL. Roll back by disabling the P
 redeploying the last reviewed successful artifact/commit through the same protected workflow; do
 not bypass audit gates or deploy manually.
 
+## Mission 08.5 Angular migration record
+
+- Authoritative Mission 08.5 started from verified baseline `deea0a5f1d966889512d02c2d301cd1cf82d4558`
+  on independent branch `codex/mission-08.5-angular-migration`. The unexpected Mission 08.1
+  commit `602998efde44ef875d0653d7c50f2bfc8fe6f044` remains preserved on its original branch and
+  was not copied into this migration branch.
+- Angular 20 → 21 was applied by the official update tooling and committed as `c8ce7fd`.
+  Intermediate Angular 21 validation passed: 51/51 headless tests, strict TypeScript, production
+  build, Pages build, production audit (0), and security-policy regression tests. Angular 21 uses
+  framework/compiler 21.2.27, CLI/build 21.2.31, TypeScript 5.9.3, and RxJS 7.8.2.
+- Angular 21 → 22 was completed with coordinated Angular framework/compiler 22.3.2, CLI/build
+  22.3.0, and TypeScript 6.0.3. The official CLI/core migration schematics were run under the
+  supported Node 22.23.5 Docker builder. Angular’s optional Karma→Vitest and application-builder
+  migrations were not run because they would change the test/build architecture beyond this
+  dependency-remediation scope.
+- `lucide-angular@1.0.0` was removed because it is unused in this repository and its published
+  peer range stops at Angular 21; no Angular 22-compatible release exists. The Angular CLI
+  migration added the required `istanbul-lib-instrument` dev dependency for the retained Karma
+  tests. No application feature, solver, report, storage schema, route, or scientific baseline
+  was intentionally changed.
+- Final Angular 22 strict TypeScript, production build, Pages-configured build, artifact privacy
+  checks, production audit (0), full audit (0), and security regression suite passed. The final
+  Docker image built successfully, served as non-root Nginx UID 101, passed SPA deep-route smoke,
+  and Docker Scout reported 0 critical, 2 high, 0 medium, 0 low across 26 runtime packages / 12 MB;
+  the unchanged highs are upstream Alpine musl CVE-2026-107891 and BusyBox CVE-2026-140044.
+- Final browser validation loaded both laboratories, all Apparatus/Geometry/Free-body modes, and
+  both PNG export paths on the rebuilt image; the nominal 3D result remained |yB| = 0.2022 m with
+  1.04e-10 N·m moment residual, and 2D displayed values remained 30.184, 20.192, and 15.153 cm.
+  The final Angular 22 headless run was attempted under Node 22.23.5 but the minimal Alpine test
+  container had no Chrome binary; the separate Angular 21 51/51 suite and all browser/tool checks
+  passed. This environment limitation must be cleared in CI/architect review before merge.
+
 ## Known limitations and risks
 
 - 2D and 3D solvers are theoretical deterministic models; no physical apparatus validation,
