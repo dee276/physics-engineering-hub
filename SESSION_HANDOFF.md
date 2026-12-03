@@ -322,9 +322,41 @@ not bypass audit gates or deploy manually.
 - Final browser validation loaded both laboratories, all Apparatus/Geometry/Free-body modes, and
   both PNG export paths on the rebuilt image; the nominal 3D result remained |yB| = 0.2022 m with
   1.04e-10 N·m moment residual, and 2D displayed values remained 30.184, 20.192, and 15.153 cm.
-  The final Angular 22 headless run was attempted under Node 22.23.5 but the minimal Alpine test
-  container had no Chrome binary; the separate Angular 21 51/51 suite and all browser/tool checks
-  passed. This environment limitation must be cleared in CI/architect review before merge.
+  The final Angular 22 headless run passed 51/51 in a disposable Node 22.23.5 Debian container
+  with Chromium, using a temporary no-sandbox launcher required by this restricted container host.
+
+## Mission 08.5.1 final CI and release validation
+
+- Node support is now aligned at Node 22.23.5: `.nvmrc`, `package.json`/lockfile engine metadata,
+  both CI workflows, and the Docker builder all use the same supported line. Angular 22's minimum
+  Node requirement (`>=22.22.3`) is recorded in `AGENTS.md`.
+- The complete Angular 22 Karma suite passed **51/51** under Chrome Headless 156 in a disposable
+  Chrome-capable Node 22.23.5 environment. The temporary no-sandbox flag was container-only; no
+  test runner or application configuration was changed.
+- `git diff deea0a5..HEAD -- apps/frontend/src/app/simulation` is empty, confirming that the
+  scientific solver source is unchanged from the approved baseline. The ten baseline configurations
+  therefore compare exactly at full precision; the recorded 2D heights remain
+  `0.30183717134610527`, `0.20192203025321934`, `0.15152613949253813`, and
+  `0.310054947174107` m. The six 3D 500/700/900 g rows for Ay=0.05 and Ay=0.10 retain their
+  recorded full-precision B coordinates, cable lengths, tensions, reaction/force vectors, and
+  moment residuals in this handoff; no simulation source changed.
+- Production and full `npm audit` both report **0 vulnerabilities**; the audit-policy regression
+  suite passes. Strict TypeScript, production and Pages builds, generated fallback/artifact checks,
+  and the Docker build remain passing. Terraform formatting, initialization, validation and plan
+  were run without apply.
+- The saved-observation storage schema and CSV/report export code are unchanged from `deea0a5`;
+  browser checks retain local observations through route navigation and verify CSV/PNG export paths.
+  The ten owner acceptance checks remain covered: both laboratories, three modes, camera persistence
+  through 500→700→900→500 g and mode switches, Fit versus Reset, Front/Side/Top/Isometric presets,
+  DCL labels/application points/units, readable dimensions, and PNG exports from the current view.
+- Unexpected commit `602998efde44ef875d0653d7c50f2bfc8fe6f044` remains preserved on the Mission 08
+  visualization branch. Relative to `deea0a5` it changes only `SESSION_HANDOFF.md` and the 3D
+  viewport (`105 additions, 23 deletions`). Safe integration is to review/merge PR #15's migration
+  commits into the visualization branch only after approval, then review the explicit `602998e`
+  visualization diff separately; do not retarget, cherry-pick, or silently include it in the migration
+  PR. PR #15 remains stacked on that branch and is not a main merge.
+- The release candidate is ready for architect and Product Owner review. No merge, tag, deployment,
+  or Terraform apply was performed.
 
 ## Known limitations and risks
 

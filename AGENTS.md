@@ -13,6 +13,9 @@ concepts, settings, and deterministic TI-Nspire CAS scaffolding.
 
 ## Development commands
 
+Angular 22 requires Node.js `>=22.22.3`; use Node.js 22.23.5 for the supported project
+toolchain (the repository pins this version in `.nvmrc`, CI, and the Docker builder).
+
 ```bash
 cd apps/frontend
 npm ci

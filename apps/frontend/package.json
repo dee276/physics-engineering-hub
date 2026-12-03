@@ -22,6 +22,9 @@
     ]
   },
   "private": true,
+  "engines": {
+    "node": ">=22.22.3 <23"
+  },
   "dependencies": {
     "@angular/common": "^22.3.2",
     "@angular/compiler": "^22.3.2",
