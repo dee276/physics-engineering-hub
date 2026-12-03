@@ -90,7 +90,7 @@ The product owner successfully built and launched the application locally with D
 accessed it on port 8080. The exact current state, completed missions, remaining work, limitations,
 and resume procedure are recorded in [SESSION_HANDOFF.md](SESSION_HANDOFF.md).
 
-The latest validation found 47/47 headless tests passing, a production build with a 241.91 kB
+The latest validation found 51/51 headless tests passing, a production build with a 241.91 kB
 initial bundle, a passing strict TypeScript check, Docker Compose image build, and passing
 Terraform fmt/init/validate/plan. npm audit still reports 11 findings (10 moderate, 1 high
 transitive); remediation is deferred because the suggested forced upgrade crosses an Angular CLI
@@ -104,6 +104,13 @@ modes in both laboratories, browser-verified PNG exports, and persistent camera 
 orientation, zoom, and OrbitControls target across parameter and mode changes. The solvers, storage
 schema, report format, routes, and Pages security policy remain unchanged. Await architect review
 and product-owner acceptance before merging or activating public Pages deployment.
+
+Mission 08.3 adds distinct Fit, Reset, Front, Side, Top, and Isometric camera controls. Fit keeps
+the current viewing direction and target while changing distance; Reset restores canonical
+isometric framing. The free-body view isolates rigid rod OB and labels O/B/C/G application points,
+solver force magnitudes in N, and Cartesian reaction components. Geometry dimensions were moved to
+avoid overlap, and browser checks covered non-default Fit versus Reset, persistence, narrow layout,
+and decoded PNG export.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and
 product owner provide the required approval and scope.

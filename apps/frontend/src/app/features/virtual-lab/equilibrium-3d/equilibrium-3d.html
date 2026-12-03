@@ -25,6 +25,10 @@
         <button type="button" [class.active]="viewMode === 'free-body'" (click)="viewMode = 'free-body'">Free-body diagram</button>
         <button type="button" (click)="fitCamera()">Fit to view</button>
         <button type="button" (click)="resetCamera()">Reset view</button>
+        <button type="button" (click)="setCameraPreset('front')">Front</button>
+        <button type="button" (click)="setCameraPreset('side')">Side</button>
+        <button type="button" (click)="setCameraPreset('top')">Top</button>
+        <button type="button" (click)="setCameraPreset('isometric')">Isometric</button>
         <button type="button" (click)="downloadFigure()">Export PNG</button>
       </div>
       <app-equilibrium-3d-viewport [branch]="branch" [aPoint]="input.a" [dPoint]="input.dPoint" [mode]="viewMode" />

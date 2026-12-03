@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  applyEquilibrium3DCameraPreset,
   captureEquilibrium3DCameraState,
   restoreEquilibrium3DCameraState,
 } from './equilibrium-3d-viewport';
@@ -59,5 +60,21 @@ describe('equilibrium 3D camera state', () => {
     expect(camera.quaternion.angleTo(expected.quaternion)).toBeLessThan(1e-12);
     expect(camera.zoom).toBe(expected.zoom);
     expect(controls.target.distanceTo(expected.target)).toBeLessThan(1e-12);
+  });
+
+  it('provides distinct world-axis camera presets', () => {
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.01, 100);
+    const controls = { target: new THREE.Vector3(), update: () => false };
+    const positions = new Map<string, THREE.Vector3>();
+    for (const preset of ['front', 'side', 'top', 'isometric'] as const) {
+      applyEquilibrium3DCameraPreset(camera, controls, 1, preset);
+      positions.set(preset, camera.position.clone());
+    }
+    expect(positions.get('front')?.z).toBeGreaterThan(positions.get('front')?.x ?? 0);
+    expect(positions.get('side')?.x).toBeGreaterThan(positions.get('side')?.z ?? 0);
+    expect(positions.get('top')?.y).toBeGreaterThan(positions.get('top')?.x ?? 0);
+    expect(positions.get('isometric')?.x).toBeGreaterThan(0);
+    expect(positions.get('isometric')?.z).toBeGreaterThan(0);
+    expect(positions.get('front')?.distanceTo(positions.get('side') ?? new THREE.Vector3())).toBeGreaterThan(1);
   });
 });

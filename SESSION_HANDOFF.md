@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- Session endpoint: Mission 08.2 camera state persistence implemented;
+- Session endpoint: Mission 08.3 free-body diagram and camera controls implemented;
   awaiting architect and product-owner review.
 - Branch: `codex/mission-08-lab-visualization`.
 - Draft PR: #14, open against `main`.
@@ -47,6 +47,12 @@
     position, quaternion, zoom, and OrbitControls target; initial fit and explicit Fit/Reset actions
     are the only framing operations. Damping is disabled so stale OrbitControls deltas cannot drift
     a restored viewpoint, and rebuilt Three.js resources are disposed.
+11. Mission 08.3: separated Fit to view from Reset view, added explicit Front/Side/Top/Isometric
+    presets, and preserved the current viewing direction and OrbitControls target while fitting.
+    The free-body mode now isolates rod OB, shows O/B/C/G application points, actual solver force
+    vectors with N magnitudes, Cartesian reaction components without a duplicate resultant, and a
+    scale legend. Geometry dimension annotations were repositioned to avoid overlap. No solver,
+    report, storage, route, dependency, or security-policy changes were made.
 
 ## Mission 08 scientific baseline
 
@@ -63,7 +69,7 @@ uncertainty, calibration, or physical measurement is fabricated.
 
 ## Mission 08 validation
 
-- 50/50 headless tests passed, including three camera-state regression tests.
+- 51/51 headless tests passed, including camera persistence and four world-axis preset regressions.
 - Strict TypeScript check passed.
 - Production build passed with a 241.91 kB initial bundle; Three.js remains lazy-loaded.
 - Browser smoke passed for both laboratory routes, all three modes, 3D Y-up rendering, labels,
@@ -74,6 +80,12 @@ uncertainty, calibration, or physical measurement is fabricated.
 - Browser camera regression passed after a non-default orbit: serialized camera position, quaternion,
   zoom, and target remained identical through counterweights 500 → 700 → 900 → 500 g, all three
   view modes, and anchor A modification. Fit to view and Reset view remained explicit actions.
+- Mission 08.3 browser regression passed from a genuinely orbited non-default view: Fit preserved
+  quaternion and OrbitControls target while changing camera distance; Reset restored a different
+  canonical isometric state. Front, Side, Top and Isometric produced distinct world-axis states.
+  Free-body and Geometry modes preserved the camera state, and a current-view PNG decoded with the
+  PNG signature (`89 50 4e 47 0d 0a 1a 0a`) at 36,109 bytes. The check was also repeated after a
+  narrow 720 px viewport resize.
 - No Docker/Terraform/security-policy changes were made. Pages base href, fallback, and public
   deployment behavior remain unchanged.
 
@@ -124,7 +136,7 @@ path; it does not authorize deployment or change the scientific validity limits.
 
 - `npm run build`: passed; production initial bundle was 241.91 kB and below the 500 kB budget.
 - `npx tsc -p tsconfig.app.json --noEmit`: passed.
-- `npm test -- --watch=false --browsers=ChromeHeadless`: passed, 47/47 tests.
+- `npm test -- --watch=false --browsers=ChromeHeadless`: passed, 51/51 tests.
 - Browser smoke and targeted interactions passed: Problem Solver default/resultant and explicit
   force editing, Concepts answer reveal, Training wrong-answer feedback, Settings hidden units,
   2D numeric controls/equations, 3D coordinates/equations, Sandbox numeric controls/equations,
@@ -161,7 +173,7 @@ path; it does not authorize deployment or change the scientific validity limits.
 - Persistence/export smoke: a synthetic 31 cm 2D observation survived route navigation and appeared
   in Reports; laboratory CSV and catalog CSV export actions were invoked; unit and compact-spacing
   settings survived navigation. No synthetic observation is represented as physical evidence.
-- Final rerun: 47/47 tests, strict TypeScript, production build, and Docker Compose build passed;
+- Mission 08.3 rerun: 51/51 tests, strict TypeScript, production build, and browser controls passed;
   PR CI passed Angular Build and Tests plus GitGuardian. No source dependency changes were needed.
 - Security release recommendation: acceptable for final architect and product-owner review with the
   documented development-tool blocker and Docker Scout authentication follow-up. Do not merge,

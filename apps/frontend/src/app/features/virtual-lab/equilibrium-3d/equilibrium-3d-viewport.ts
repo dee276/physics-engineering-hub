@@ -14,6 +14,7 @@ import { Equilibrium3DBranch } from '../../../simulation/mechanics/statics/equil
 import { Vector3 } from '../../../simulation/math/vector3';
 
 export type Equilibrium3DViewMode = 'apparatus' | 'geometry' | 'free-body';
+export type Equilibrium3DCameraPreset = 'front' | 'side' | 'top' | 'isometric';
 
 export interface Equilibrium3DCameraState {
   position: THREE.Vector3;
@@ -44,6 +45,28 @@ export function restoreEquilibrium3DCameraState(
   camera.zoom = state.zoom;
   controls.target.copy(state.target);
   camera.updateProjectionMatrix();
+}
+
+export function applyEquilibrium3DCameraPreset(
+  camera: THREE.PerspectiveCamera,
+  controls: Pick<OrbitControls, 'target' | 'update'>,
+  extent: number,
+  preset: Equilibrium3DCameraPreset,
+): void {
+  const target = new THREE.Vector3(0, -extent * 0.2, 0);
+  const distance = extent * 2.4;
+  const positions: Record<Equilibrium3DCameraPreset, THREE.Vector3> = {
+    front: new THREE.Vector3(0, target.y, distance),
+    side: new THREE.Vector3(distance, target.y, 0),
+    top: new THREE.Vector3(0, target.y + distance, 0.001),
+    isometric: new THREE.Vector3(extent * 1.8, extent * 1.45, extent * 2.0),
+  };
+  camera.position.copy(positions[preset]);
+  controls.target.copy(target);
+  camera.zoom = 1;
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+  controls.update();
 }
 
 @Component({
@@ -175,7 +198,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.group.add(line);
   }
 
-  private addLabel(text: string, position: Vector3, color = '#f8fafc'): void {
+  private addLabel(text: string, position: Vector3, color = '#f8fafc', scale = 0.28): void {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
     canvas.height = 64;
@@ -191,7 +214,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
       depthTest: false,
     }));
     sprite.position.copy(this.toThree(position));
-    sprite.scale.set(0.28, 0.07, 1);
+    sprite.scale.set(scale, scale * 0.25, 1);
     this.group.add(sprite);
   }
 
@@ -226,16 +249,16 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     );
   }
 
-  private addArrow(origin: Vector3, value: Vector3, color: number): void {
+  private addArrow(origin: Vector3, value: Vector3, color: number, scale = 0.09): void {
     const length = value.magnitude();
     if (length <= 1e-8) return;
     this.group.add(new THREE.ArrowHelper(
       this.toThree(value.normalize()),
       this.toThree(origin),
-      Math.min(length * 0.035, 0.9),
+      Math.min(Math.max(length * scale, 0.18), 0.85),
       color,
-      0.1,
-      0.055,
+      0.13,
+      0.07,
     ));
   }
 
@@ -303,23 +326,41 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     const height = Math.abs(branch.b.y);
     this.addCable(new Vector3(branch.b.x, 0, branch.b.z), branch.b, 0xfbbf24, true);
     this.addCable(new Vector3(0, 0, 0), new Vector3(branch.b.x, 0, branch.b.z), 0xfbbf24, true);
-    this.addLabel(`h = ${height.toFixed(3)} m`, new Vector3(branch.b.x + 0.16, branch.b.y / 2, branch.b.z), '#fbbf24');
-    this.addLabel(`OB = ${branch.b.magnitude().toFixed(3)} m`, new Vector3(branch.b.x / 2, branch.b.y / 2 + 0.1, branch.b.z / 2), '#e2e8f0');
-    this.addLabel(`AB = ${a.subtract(branch.b).magnitude().toFixed(3)} m`, new Vector3((a.x + branch.b.x) / 2, (a.y + branch.b.y) / 2 + 0.1, (a.z + branch.b.z) / 2), '#38bdf8');
+    this.addLabel(`h = ${height.toFixed(3)} m`, new Vector3(branch.b.x + 0.23, branch.b.y / 2, branch.b.z + 0.06), '#fbbf24', 0.25);
+    this.addLabel(`OB = ${branch.b.magnitude().toFixed(3)} m`, new Vector3(branch.b.x / 2, branch.b.y / 2 + 0.16, branch.b.z / 2 + 0.08), '#e2e8f0', 0.25);
+    this.addLabel(`AB = ${a.subtract(branch.b).magnitude().toFixed(3)} m`, new Vector3((a.x + branch.b.x) / 2, (a.y + branch.b.y) / 2 - 0.16, (a.z + branch.b.z) / 2 - 0.08), '#38bdf8', 0.25);
   }
 
   private addFreeBody(branch: Equilibrium3DBranch): void {
     const origin = new Vector3(0, 0, 0);
-    this.addPoint(branch.b, 0xfbbf24, 0.075);
-    this.addArrow(branch.b, branch.forces.fba, 0x38bdf8);
-    this.addArrow(branch.b, branch.forces.fbd, 0x4ade80);
-    this.addArrow(branch.c, branch.forces.fc, 0xf87171);
-    this.addArrow(branch.g, branch.forces.fg, 0xa78bfa);
-    this.addArrow(origin, branch.reaction, 0xf8fafc);
-    this.addLabel('FBA', new Vector3(branch.b.x + 0.1, branch.b.y + 0.1, branch.b.z), '#38bdf8');
-    this.addLabel('FBD', new Vector3(branch.b.x - 0.1, branch.b.y + 0.1, branch.b.z), '#4ade80');
-    this.addLabel('FC / FG', new Vector3(branch.c.x, branch.c.y - 0.1, branch.c.z), '#f87171');
-    this.addLabel('RO', new Vector3(branch.reaction.x * 0.12, branch.reaction.y * 0.12 + 0.08, branch.reaction.z * 0.12), '#f8fafc');
+    this.addBoxBetween(this.toThree(origin), this.toThree(branch.b), 0.065, 0.024, 0xb8c4d2);
+    this.addPoint(origin, 0xf8fafc, 0.05);
+    this.addPoint(branch.b, 0xfbbf24, 0.06);
+    this.addPoint(branch.c, 0x38bdf8, 0.04);
+    this.addPoint(branch.g, 0xa78bfa, 0.04);
+    this.addCable(origin, branch.b, 0x94a3b8, true);
+
+    const addForce = (label: string, application: Vector3, force: Vector3, color: number, offset: Vector3) => {
+      this.addArrow(application, force, color);
+      const tip = this.toThree(application).add(this.toThree(force).normalize().multiplyScalar(Math.min(Math.max(force.magnitude() * 0.09, 0.18), 0.85)));
+      this.addLabel(`${label} ${force.magnitude().toFixed(2)} N`, new Vector3(tip.x + offset.x, tip.y + offset.y, tip.z + offset.z), `#${color.toString(16).padStart(6, '0')}`, 0.34);
+    };
+    addForce('FBA', branch.b, branch.forces.fba, 0x38bdf8, new Vector3(0.04, 0.08, 0));
+    addForce('FBD', branch.b, branch.forces.fbd, 0x4ade80, new Vector3(-0.04, -0.08, 0));
+    addForce('FC', branch.c, branch.forces.fc, 0xf87171, new Vector3(0.08, 0.04, 0));
+    addForce('FG', branch.g, branch.forces.fg, 0xa78bfa, new Vector3(-0.08, -0.04, 0));
+    const reactionComponents = [
+      ['ROx', new Vector3(branch.reaction.x, 0, 0), 0xf87171, new Vector3(0.12, 0.02, 0)],
+      ['ROy', new Vector3(0, branch.reaction.y, 0), 0x4ade80, new Vector3(0.02, 0.1, 0)],
+      ['ROz', new Vector3(0, 0, branch.reaction.z), 0x60a5fa, new Vector3(-0.12, 0.02, 0)],
+    ] as const;
+    for (const [label, component, color, offset] of reactionComponents) addForce(label, origin, component, color, offset);
+    this.addLabel('Rigid rod OB', new Vector3(branch.b.x / 2, branch.b.y / 2 + 0.16, branch.b.z / 2), '#f8fafc', 0.3);
+    this.addLabel('O', new Vector3(0.08, 0.08, 0), '#f8fafc', 0.3);
+    this.addLabel('B', new Vector3(branch.b.x + 0.08, branch.b.y + 0.08, branch.b.z), '#fbbf24', 0.3);
+    this.addLabel('C', new Vector3(branch.c.x + 0.08, branch.c.y + 0.08, branch.c.z), '#38bdf8', 0.3);
+    this.addLabel('G', new Vector3(branch.g.x - 0.08, branch.g.y - 0.08, branch.g.z), '#c4b5fd', 0.3);
+    this.addLabel('Force scale: 0.09 m/N', new Vector3(0, -0.3, 0), '#cbd5e1', 0.24);
   }
 
   private renderBranch(): void {
@@ -345,7 +386,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
   }
 
   resetCamera(): void {
-    this.fitToView();
+    this.setCameraPreset('isometric');
   }
 
   fitToView(): void {
@@ -359,12 +400,26 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
       this.dPoint,
     ];
     const extent = Math.max(...points.map((point) => point.magnitude()), 1);
-    this.controls.target.set(0, -extent * 0.2, 0);
-    this.camera.position.set(extent * 1.8, extent * 1.45, extent * 2.0);
+    const bounds = new THREE.Box3().setFromObject(this.group);
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    const target = this.controls.target.clone();
+    const direction = this.camera.position.clone().sub(target);
+    if (direction.lengthSq() < 1e-10) direction.set(1, 0.8, 1);
+    direction.normalize();
+    const distance = Math.max(sphere.radius, extent * 0.5) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) * 1.18;
+    this.camera.position.copy(target).add(direction.multiplyScalar(distance));
     this.camera.zoom = 1;
     this.camera.lookAt(this.controls.target);
     this.camera.updateProjectionMatrix();
     this.controls.update();
+    this.hasInitialFit = true;
+  }
+
+  setCameraPreset(preset: Equilibrium3DCameraPreset): void {
+    if (!this.camera || !this.controls || !this.branch) return;
+    const points = [new Vector3(0, 0, 0), this.aPoint, this.branch.b, this.branch.c, this.branch.g, this.dPoint];
+    const extent = Math.max(...points.map((point) => point.magnitude()), 1);
+    applyEquilibrium3DCameraPreset(this.camera, this.controls, extent, preset);
     this.hasInitialFit = true;
   }
 

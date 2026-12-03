@@ -15,7 +15,11 @@ import {
   equilibrium3DStorageKey,
   Equilibrium3DMeasurementStore,
 } from '../../../simulation/measurements/equilibrium-3d-store';
-import { Equilibrium3DViewMode, Equilibrium3DViewport } from './equilibrium-3d-viewport';
+import {
+  Equilibrium3DCameraPreset,
+  Equilibrium3DViewMode,
+  Equilibrium3DViewport,
+} from './equilibrium-3d-viewport';
 
 type SensitivityParameter = 'ba' | 'oc' | 'ruleCenterDistance';
 
@@ -203,6 +207,10 @@ export class Equilibrium3D {
 
   fitCamera(): void {
     this.viewport?.fitToView();
+  }
+
+  setCameraPreset(preset: Equilibrium3DCameraPreset): void {
+    this.viewport?.setCameraPreset(preset);
   }
 
   get casText(): string {
