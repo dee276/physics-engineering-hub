@@ -188,6 +188,51 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.group.add(mesh);
   }
 
+  private addRing(position: THREE.Vector3, axis: THREE.Vector3, radius: number, tube: number, color: number): void {
+    const normal = axis.clone().normalize();
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, tube, 12, 32),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.28, metalness: 0.72 }),
+    );
+    ring.position.copy(position);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+    this.group.add(ring);
+  }
+
+  private addPulley(position: THREE.Vector3, incoming: THREE.Vector3, outgoing: THREE.Vector3): void {
+    const inDirection = incoming.clone().normalize();
+    const outDirection = outgoing.clone().normalize();
+    const normal = inDirection.clone().cross(outDirection);
+    if (normal.lengthSq() < 1e-8) normal.set(0, 0, 1);
+    normal.normalize();
+    const wheel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.095, 0.095, 0.045, 32),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.76, roughness: 0.25 }),
+    );
+    wheel.position.copy(position);
+    wheel.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+    this.group.add(wheel);
+    this.addRing(position, normal, 0.088, 0.014, 0x1e293b);
+    const axleStart = position.clone().addScaledVector(normal, -0.055);
+    const axleEnd = position.clone().addScaledVector(normal, 0.055);
+    this.addCylinderBetween(axleStart, axleEnd, 0.014, 0x475569);
+  }
+
+  private addHangingMass(position: Vector3, color: number): void {
+    const center = this.toThree(position);
+    const top = center.clone().add(new THREE.Vector3(0, 0.065, 0));
+    const hook = center.clone().add(new THREE.Vector3(0, 0.12, 0));
+    this.addCylinderBetween(top, hook, 0.01, 0xcbd5e1);
+    this.addRing(hook, new THREE.Vector3(0, 1, 0), 0.025, 0.007, 0xcbd5e1);
+    this.addMass(position, color);
+    const collar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.073, 0.073, 0.012, 24),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.55, roughness: 0.3 }),
+    );
+    collar.position.copy(center).add(new THREE.Vector3(0, 0.05, 0));
+    this.group.add(collar);
+  }
+
   private addCable(from: Vector3, to: Vector3, color: number, dashed = false): void {
     const geometry = new THREE.BufferGeometry().setFromPoints([this.toThree(from), this.toThree(to)]);
     const material = dashed
@@ -281,37 +326,50 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     const b = branch.b;
     const c = branch.c;
     const g = branch.g;
-    this.addBoxBetween(this.toThree(origin), this.toThree(b), 0.07, 0.018, 0xb8c4d2);
+    const rodStart = this.toThree(origin);
+    const rodEnd = this.toThree(b);
+    const rodDirection = rodEnd.clone().sub(rodStart).normalize();
+    const vertical = new THREE.Vector3(0, 1, 0);
+    this.addBoxBetween(rodStart, rodEnd, 0.075, 0.026, 0xb8c4d2);
+    this.addCylinderBetween(rodStart.clone().add(new THREE.Vector3(0, 0.026, 0)), rodEnd.clone().add(new THREE.Vector3(0, 0.026, 0)), 0.008, 0x475569);
+    this.addCylinderBetween(rodStart.clone().add(new THREE.Vector3(0, -0.026, 0)), rodEnd.clone().add(new THREE.Vector3(0, -0.026, 0)), 0.008, 0x475569);
     this.addGraduations(origin, b);
-    this.addPoint(origin, 0xf8fafc, 0.032);
+    this.addCylinderBetween(rodStart, new THREE.Vector3(0, -0.12, 0), 0.018, 0x64748b);
+    this.addRing(rodStart, rodDirection, 0.065, 0.012, 0xf8fafc);
+    this.addPoint(origin, 0xf8fafc, 0.035);
+    const socketBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.15, 0.035, 6),
+      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 }),
+    );
+    socketBase.position.set(0, -0.14, 0);
+    this.group.add(socketBase);
+    const aThree = this.toThree(a);
+    const dThree = this.toThree(d);
+    const frameHeight = 0.22;
+    this.addBoxBetween(aThree, aThree.clone().addScaledVector(vertical, frameHeight), 0.04, 0.04, 0x475569);
+    this.addBoxBetween(dThree, dThree.clone().addScaledVector(vertical, frameHeight), 0.04, 0.04, 0x475569);
+    this.addBoxBetween(aThree.clone().addScaledVector(vertical, frameHeight), dThree.clone().addScaledVector(vertical, frameHeight), 0.04, 0.04, 0x475569);
+    for (const support of [aThree, dThree]) {
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.13, 0.025, 0.11),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.62, roughness: 0.34 }),
+      );
+      plate.position.copy(support).addScaledVector(vertical, frameHeight + 0.015);
+      this.group.add(plate);
+    }
+    this.addRing(aThree, this.toThree(b).sub(aThree), 0.046, 0.01, 0x60a5fa);
+    this.addRing(dThree, this.toThree(b).sub(dThree), 0.046, 0.01, 0x4ade80);
     this.addPoint(b, 0xfbbf24, 0.028);
-    this.addPoint(a, 0x60a5fa, 0.026);
-    this.addPoint(d, 0x4ade80, 0.026);
     this.addPoint(c, 0x38bdf8, 0.024);
     this.addPoint(g, 0xa78bfa, 0.022);
-    this.addCylinderBetween(this.toThree(origin), this.toThree(new Vector3(0, -0.12, 0)), 0.018, 0x64748b);
-    this.addBoxBetween(this.toThree(new Vector3(a.x, a.y, a.z)), this.toThree(new Vector3(a.x, a.y + 0.22, a.z)), 0.035, 0.035, 0x475569);
-    this.addBoxBetween(this.toThree(new Vector3(d.x, d.y, d.z)), this.toThree(new Vector3(d.x, d.y + 0.22, d.z)), 0.035, 0.035, 0x475569);
-    this.addBoxBetween(this.toThree(new Vector3(a.x, a.y + 0.22, a.z)), this.toThree(new Vector3(d.x, d.y + 0.22, d.z)), 0.035, 0.035, 0x475569);
     this.addCable(b, a, 0x38bdf8);
     this.addCable(b, d, 0x4ade80);
     this.addCable(c, new Vector3(c.x, c.y - 0.2, c.z), 0xf87171);
     this.addCable(d, new Vector3(d.x, d.y - 0.24, d.z), 0x4ade80);
-    this.addMass(new Vector3(c.x, c.y - 0.27, c.z), 0xf87171);
-    this.addMass(new Vector3(d.x, d.y - 0.31, d.z), 0xa78bfa);
-    this.addCylinderBetween(this.toThree(d), this.toThree(new Vector3(d.x, d.y + 0.16, d.z)), 0.018, 0x4ade80);
-    const pulley = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 }),
-    );
-    pulley.position.copy(this.toThree(d));
-    this.group.add(pulley);
-    const groove = new THREE.Mesh(
-      new THREE.TorusGeometry(0.085, 0.012, 10, 28),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 }),
-    );
-    groove.position.copy(this.toThree(d));
-    this.group.add(groove);
+    this.addHangingMass(new Vector3(c.x, c.y - 0.27, c.z), 0xf87171);
+    this.addHangingMass(new Vector3(d.x, d.y - 0.31, d.z), 0xa78bfa);
+    this.addCylinderBetween(dThree, dThree.clone().addScaledVector(vertical, 0.16), 0.018, 0x4ade80);
+    this.addPulley(dThree, this.toThree(b).sub(dThree), new THREE.Vector3(0, -1, 0));
     for (const [position, color, label] of [
       [origin, '#f8fafc', 'O'], [a, '#60a5fa', 'A'], [b, '#fbbf24', 'B'],
       [c, '#38bdf8', 'C'], [d, '#4ade80', 'D'], [g, '#c4b5fd', 'G'],
