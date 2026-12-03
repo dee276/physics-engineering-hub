@@ -102,6 +102,17 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.group.add(mesh);
   }
 
+  private addBoxBetween(from: THREE.Vector3, to: THREE.Vector3, width: number, depth: number, color: number): void {
+    const direction = to.clone().sub(from);
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(width, direction.length(), depth),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.62 }),
+    );
+    mesh.position.copy(from).add(to).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    this.group.add(mesh);
+  }
+
   private addCable(from: Vector3, to: Vector3, color: number, dashed = false): void {
     const geometry = new THREE.BufferGeometry().setFromPoints([this.toThree(from), this.toThree(to)]);
     const material = dashed
@@ -139,13 +150,28 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     const rotation = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
     for (let index = 1; index < 10; index += 1) {
       const mark = new THREE.Mesh(
-        new THREE.TorusGeometry(index % 2 === 0 ? 0.045 : 0.035, 0.004, 8, 20),
+        new THREE.BoxGeometry(index % 5 === 0 ? 0.052 : 0.032, 0.006, 0.004),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc }),
       );
       mark.position.copy(start).add(direction.clone().multiplyScalar(endpoint.distanceTo(start) * index / 10));
       mark.quaternion.copy(rotation);
       this.group.add(mark);
     }
+  }
+
+  private addMass(position: Vector3, color: number): void {
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.065, 0.11, 24),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.25 }),
+    );
+    mesh.position.copy(this.toThree(position));
+    this.group.add(mesh);
+    this.addCylinderBetween(
+      this.toThree(new Vector3(position.x, position.y + 0.055, position.z)),
+      this.toThree(new Vector3(position.x, position.y + 0.075, position.z)),
+      0.012,
+      color,
+    );
   }
 
   private addArrow(origin: Vector3, value: Vector3, color: number): void {
@@ -165,18 +191,24 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     const b = branch.b;
     const c = branch.c;
     const g = branch.g;
-    this.addCylinderBetween(this.toThree(origin), this.toThree(b), 0.025, 0xcbd5e1);
+    this.addBoxBetween(this.toThree(origin), this.toThree(b), 0.07, 0.018, 0xb8c4d2);
     this.addGraduations(origin, b);
-    this.addPoint(origin, 0xf8fafc, 0.065);
-    this.addPoint(b, 0xfbbf24, 0.065);
-    this.addPoint(a, 0x60a5fa, 0.055);
-    this.addPoint(d, 0x4ade80, 0.055);
-    this.addPoint(c, 0x38bdf8, 0.05);
-    this.addPoint(g, 0xa78bfa, 0.045);
+    this.addPoint(origin, 0xf8fafc, 0.032);
+    this.addPoint(b, 0xfbbf24, 0.028);
+    this.addPoint(a, 0x60a5fa, 0.026);
+    this.addPoint(d, 0x4ade80, 0.026);
+    this.addPoint(c, 0x38bdf8, 0.024);
+    this.addPoint(g, 0xa78bfa, 0.022);
+    this.addCylinderBetween(this.toThree(origin), this.toThree(new Vector3(0, -0.12, 0)), 0.018, 0x64748b);
+    this.addBoxBetween(this.toThree(new Vector3(a.x, a.y, a.z)), this.toThree(new Vector3(a.x, a.y + 0.22, a.z)), 0.035, 0.035, 0x475569);
+    this.addBoxBetween(this.toThree(new Vector3(d.x, d.y, d.z)), this.toThree(new Vector3(d.x, d.y + 0.22, d.z)), 0.035, 0.035, 0x475569);
+    this.addBoxBetween(this.toThree(new Vector3(a.x, a.y + 0.22, a.z)), this.toThree(new Vector3(d.x, d.y + 0.22, d.z)), 0.035, 0.035, 0x475569);
     this.addCable(b, a, 0x38bdf8);
     this.addCable(b, d, 0x4ade80);
     this.addCable(c, new Vector3(c.x, c.y - 0.2, c.z), 0xf87171);
-    this.addCable(g, new Vector3(g.x, g.y - 0.12, g.z), 0xa78bfa, true);
+    this.addCable(d, new Vector3(d.x, d.y - 0.24, d.z), 0x4ade80);
+    this.addMass(new Vector3(c.x, c.y - 0.27, c.z), 0xf87171);
+    this.addMass(new Vector3(d.x, d.y - 0.31, d.z), 0xa78bfa);
     this.addCylinderBetween(this.toThree(d), this.toThree(new Vector3(d.x, d.y + 0.16, d.z)), 0.018, 0x4ade80);
     const pulley = new THREE.Mesh(
       new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24),
@@ -184,6 +216,12 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     );
     pulley.position.copy(this.toThree(d));
     this.group.add(pulley);
+    const groove = new THREE.Mesh(
+      new THREE.TorusGeometry(0.085, 0.012, 10, 28),
+      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 }),
+    );
+    groove.position.copy(this.toThree(d));
+    this.group.add(groove);
     for (const [position, color, label] of [
       [origin, '#f8fafc', 'O'], [a, '#60a5fa', 'A'], [b, '#fbbf24', 'B'],
       [c, '#38bdf8', 'C'], [d, '#4ade80', 'D'], [g, '#c4b5fd', 'G'],
@@ -191,24 +229,13 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     this.addLabel('X', new Vector3(1.28, 0, 0), '#f87171');
     this.addLabel('Y ↑', new Vector3(0, 1.28, 0), '#4ade80');
     this.addLabel('Z', new Vector3(0, 0, 1.28), '#60a5fa');
-    const load = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.14, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0xf87171, roughness: 0.5 }),
-    );
-    load.position.copy(this.toThree(new Vector3(c.x, c.y - 0.27, c.z)));
-    this.group.add(load);
-    const counterweight = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.14, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0xa78bfa, roughness: 0.5 }),
-    );
-    counterweight.position.copy(this.toThree(new Vector3(g.x, g.y - 0.19, g.z)));
-    this.group.add(counterweight);
   }
 
   private addGeometry(origin: Vector3, a: Vector3, d: Vector3, branch: Equilibrium3DBranch): void {
     this.addApparatus(origin, a, d, branch);
     const height = Math.abs(branch.b.y);
     this.addCable(new Vector3(branch.b.x, 0, branch.b.z), branch.b, 0xfbbf24, true);
+    this.addCable(new Vector3(0, 0, 0), new Vector3(branch.b.x, 0, branch.b.z), 0xfbbf24, true);
     this.addLabel(`h = ${height.toFixed(3)} m`, new Vector3(branch.b.x + 0.16, branch.b.y / 2, branch.b.z), '#fbbf24');
     this.addLabel(`OB = ${branch.b.magnitude().toFixed(3)} m`, new Vector3(branch.b.x / 2, branch.b.y / 2 + 0.1, branch.b.z / 2), '#e2e8f0');
     this.addLabel(`AB = ${a.subtract(branch.b).magnitude().toFixed(3)} m`, new Vector3((a.x + branch.b.x) / 2, (a.y + branch.b.y) / 2 + 0.1, (a.z + branch.b.z) / 2), '#38bdf8');
@@ -238,7 +265,7 @@ export class Equilibrium3DViewport implements AfterViewInit, OnChanges, OnDestro
     const points = [origin, this.aPoint, this.branch.b, this.branch.c, this.branch.g, this.dPoint];
     const extent = Math.max(...points.map((point) => point.magnitude()), 1);
     this.controls.target.set(0, -extent * 0.2, 0);
-    this.camera.position.set(extent * 2.3, extent * 1.8, extent * 2.5);
+    this.camera.position.set(extent * 1.8, extent * 1.45, extent * 2.0);
     this.controls.update();
   }
 

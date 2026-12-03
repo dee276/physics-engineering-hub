@@ -178,9 +178,7 @@ export class Equilibrium2d {
     copy.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
     const source = new XMLSerializer().serializeToString(copy);
     const image = new Image();
-    const svgUrl = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }));
     image.onload = () => {
-      URL.revokeObjectURL(svgUrl);
       const canvas = document.createElement('canvas');
       canvas.width = 1240;
       canvas.height = 1160;
@@ -193,13 +191,14 @@ export class Equilibrium2d {
         if (!blob) return;
         const link = document.createElement('a');
         link.download = `equilibrium-2d-${this.viewMode}.png`;
-        link.href = URL.createObjectURL(blob);
+        const pngUrl = URL.createObjectURL(blob);
+        link.href = pngUrl;
         link.click();
-        URL.revokeObjectURL(link.href);
+        window.setTimeout(() => URL.revokeObjectURL(pngUrl), 10_000);
       }, 'image/png');
     };
-    image.onerror = () => URL.revokeObjectURL(svgUrl);
-    image.src = svgUrl;
+    image.onerror = () => undefined;
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
   }
 
   get sensitivityResults() {

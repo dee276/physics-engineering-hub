@@ -2,10 +2,10 @@
 
 ## Snapshot
 
-- Session endpoint: Mission 08 virtual laboratory realism and scientific visualization implemented;
+- Session endpoint: Mission 08.1 mechanical realism and visual refinement implemented;
   awaiting architect and product-owner review.
 - Branch: `codex/mission-08-lab-visualization`.
-- Draft PR: to be opened against `main` after final validation.
+- Draft PR: #14, open against `main`.
 - PR target: `main`.
 - Baseline commit: `63ca03f` (`Release Physics Engineering Hub v1.0.0 (#9)`).
 - PR #9 is merged; Mission 07 must target `main` through a separate draft PR.
@@ -35,11 +35,13 @@
    a successful `main` push or manual dispatch from `main`; public activation remains pending.
 
 8. Mission 08: added full-precision 2D nominal baselines before visualization changes; procedural
-   Three.js graduated rod, joint, ring, cables, pulley, loads, gravity markers, labels, dimensions,
-   world-Y-up camera framing, and force arrows; Apparatus, Geometry, and Free-body diagram modes to
-   both labs; improved the 2D height ruler and angle overlays; and PNG figure export controls without
-   changing scientific solvers, defaults, storage keys, report formats, or public routes. No ING150
-   report or security policy was modified.
+   Three.js apparatus modes, improved the 2D height ruler and angle overlays, and PNG figure export
+   controls without changing scientific solvers, defaults, storage keys, report formats, or public
+   routes. No ING150 report or security policy was modified.
+9. Mission 08.1: refined the 3D apparatus into a recognizable mechanical rig with a flat graduated
+   beam, socket, support frame, grooved pulley, cables, cylindrical load/counterweight masses, and
+   compact camera framing. Removed the decorative mass below G so G remains an intrinsic centre of
+   gravity. Made 2D SVG-to-PNG export reliable in browser validation.
 
 ## Mission 08 scientific baseline
 
@@ -60,9 +62,10 @@ uncertainty, calibration, or physical measurement is fabricated.
 - Strict TypeScript check passed.
 - Production build passed with a 241.91 kB initial bundle; Three.js remains lazy-loaded.
 - Browser smoke passed for both laboratory routes, all three modes, 3D Y-up rendering, labels,
-  dimensions, force arrows, persistence-compatible controls, and export controls. The integrated
-  browser download event did not expose a file handle for the SVG-to-PNG path, so final PNG byte/
-  dimension inspection should be repeated in the owner’s browser before report submission.
+  dimensions, force arrows, persistence-compatible controls, and narrow viewport controls. Actual
+  PNG exports were intercepted and decoded: 3D apparatus 599×558 (30,491 bytes) and 2D free-body
+  1240×1160 (67,559 bytes), both with valid PNG signatures and no page errors. The remaining visual
+  review is for architect/product-owner acceptance.
 - No Docker/Terraform/security-policy changes were made. Pages base href, fallback, and public
   deployment behavior remain unchanged.
 
@@ -150,7 +153,7 @@ path; it does not authorize deployment or change the scientific validity limits.
 - Persistence/export smoke: a synthetic 31 cm 2D observation survived route navigation and appeared
   in Reports; laboratory CSV and catalog CSV export actions were invoked; unit and compact-spacing
   settings survived navigation. No synthetic observation is represented as physical evidence.
-- Final rerun: 45/45 tests, strict TypeScript, production build, and Docker Compose build passed;
+- Final rerun: 47/47 tests, strict TypeScript, production build, and Docker Compose build passed;
   PR CI passed Angular Build and Tests plus GitGuardian. No source dependency changes were needed.
 - Security release recommendation: acceptable for final architect and product-owner review with the
   documented development-tool blocker and Docker Scout authentication follow-up. Do not merge,
@@ -209,7 +212,7 @@ path; it does not authorize deployment or change the scientific validity limits.
 
 ## Exact next steps
 
-1. Verify the working tree is clean on `codex/mission-07-deployment` and confirm the draft PR checks.
+1. Verify the working tree is clean on `codex/mission-08-lab-visualization` and confirm draft PR #14 checks.
 2. Have the architect review the Pages workflow, artifact security gate, routing fallback, and
    documented production/development audit findings.
 3. If approved, merge the PR through the normal repository process; do not activate Pages from the
@@ -224,10 +227,10 @@ path; it does not authorize deployment or change the scientific validity limits.
 
 ```bash
 cd /home/d3ed0c/projects/physics_engineering-hub
-git switch codex/mission-07-deployment
+git switch codex/mission-08-lab-visualization
 git status --short --branch
-gh pr view 9 --repo dee276/physics-engineering-hub
-gh pr checks 9 --repo dee276/physics-engineering-hub
+gh pr view 14 --repo dee276/physics-engineering-hub
+gh pr checks 14 --repo dee276/physics-engineering-hub
 ```
 
 For normal local validation:
