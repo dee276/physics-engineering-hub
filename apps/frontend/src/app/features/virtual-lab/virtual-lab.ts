@@ -1,11 +1,12 @@
 import { Router } from '@angular/router';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Experiment } from '../../models/experiment.model';
 
 @Component({
   selector: 'app-virtual-lab',
   imports: [],
   templateUrl: './virtual-lab.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './virtual-lab.scss',
 })
 export class VirtualLab {

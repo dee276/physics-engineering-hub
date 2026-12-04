@@ -36,6 +36,24 @@
 .simulation-panel {
   min-width: 0;
 }
+.view-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.view-toolbar button {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+.view-toolbar button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .controls {
   display: flex;
   flex-direction: column;

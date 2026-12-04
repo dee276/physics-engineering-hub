@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FreeBodyDiagram, DiagramForce } from '../../../shared/free-body-diagram/free-body-diagram';
 import { solveEquilibrium2D } from '../../../simulation/mechanics/statics/equilibrium-2d';
@@ -20,9 +20,11 @@ import {
   selector: 'app-equilibrium-two-d',
   imports: [FormsModule, FreeBodyDiagram],
   templateUrl: './equilibrium-2d.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './equilibrium-2d.scss',
 })
 export class Equilibrium2d {
+  viewMode: 'apparatus' | 'geometry' | 'free-body' = 'apparatus';
   a = 1.05;
   r = 0.6;
 
@@ -165,6 +167,40 @@ export class Equilibrium2d {
     link.download = 'equilibrium-2d-report.csv';
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  downloadFigure(): void {
+    const svg =
+      this.viewMode === 'free-body'
+        ? document.querySelector<SVGSVGElement>('app-free-body-diagram svg')
+        : document.querySelector<SVGSVGElement>('.figure-export-target');
+    if (!svg) return;
+    const copy = svg.cloneNode(true) as SVGSVGElement;
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    const source = new XMLSerializer().serializeToString(copy);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1240;
+      canvas.height = 1160;
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      context.fillStyle = '#f8fafc';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const link = document.createElement('a');
+        link.download = `equilibrium-2d-${this.viewMode}.png`;
+        const pngUrl = URL.createObjectURL(blob);
+        link.href = pngUrl;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(pngUrl), 10_000);
+      }, 'image/png');
+    };
+    image.onerror = () => undefined;
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
   }
 
   get sensitivityResults() {

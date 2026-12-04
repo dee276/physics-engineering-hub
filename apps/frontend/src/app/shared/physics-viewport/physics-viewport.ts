@@ -10,6 +10,7 @@ import {
   Input,
   NgZone,
   inject,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 
 import * as THREE from 'three';
@@ -20,6 +21,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   selector: 'app-physics-viewport',
   imports: [],
   templateUrl: './physics-viewport.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './physics-viewport.scss',
 })
 export class PhysicsViewport implements AfterViewInit, OnDestroy, OnChanges {

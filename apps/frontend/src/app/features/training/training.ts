@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-training',
   imports: [],
   templateUrl: './training.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './training.scss',
 })
 export class Training {

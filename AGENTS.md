@@ -13,6 +13,9 @@ concepts, settings, and deterministic TI-Nspire CAS scaffolding.
 
 ## Development commands
 
+Angular 22 requires Node.js `>=22.22.3`; use Node.js 22.23.5 for the supported project
+toolchain (the repository pins this version in `.nvmrc`, CI, and the Docker builder).
+
 ```bash
 cd apps/frontend
 npm ci
@@ -90,15 +93,35 @@ The product owner successfully built and launched the application locally with D
 accessed it on port 8080. The exact current state, completed missions, remaining work, limitations,
 and resume procedure are recorded in [SESSION_HANDOFF.md](SESSION_HANDOFF.md).
 
-The latest validation found 45/45 headless tests passing, a production build with a 241.91 kB
+The latest validation found 51/51 headless tests passing, a production build with a 241.91 kB
 initial bundle, a passing strict TypeScript check, Docker Compose image build, and passing
 Terraform fmt/init/validate/plan. npm audit still reports 11 findings (10 moderate, 1 high
 transitive); remediation is deferred because the suggested forced upgrade crosses an Angular CLI
 major. The final container review reduced the runtime image from 1 critical/8 high across 89
 packages and 29 MB to 0 critical/2 high across 26 packages and approximately 12 MB after supported
 Alpine upgrades; the remaining BusyBox/musl findings are upstream repository exceptions. Mission 07
-is now in progress on `codex/mission-07-deployment`; await architect review before merging or
-activating public Pages deployment.
+remains pending architect review on its existing draft PR. Mission 08.4 is implemented on
+`codex/mission-08-lab-visualization` in draft PR #14: the lab visualization now has a mechanically
+recognizable procedural 3D rig, compact camera framing, exact attachment geometry, all three view
+modes in both laboratories, browser-verified PNG exports, and persistent camera position,
+orientation, zoom, and OrbitControls target across parameter and mode changes. The solvers, storage
+schema, report format, routes, and Pages security policy remain unchanged. Await architect review
+and product-owner acceptance before merging or activating public Pages deployment.
+
+Mission 08.3 adds distinct Fit, Reset, Front, Side, Top, and Isometric camera controls. Fit keeps
+the current viewing direction and target while changing distance; Reset restores canonical
+isometric framing. The free-body view isolates rigid rod OB and labels O/B/C/G application points,
+solver force magnitudes in N, and Cartesian reaction components. Geometry dimensions were moved to
+avoid overlap, and browser checks covered non-default Fit versus Reset, persistence, narrow layout,
+and decoded PNG export.
+
+Mission 08.4 completed security and deployment-readiness investigation without changing
+dependencies, application behavior, or security policy. Angular CLI 20.3.43 with pacote 21.5.3
+cannot consume a fixed tar 8.x release without an Angular CLI 22 migration; this blocker and its
+separate migration plan are recorded in SESSION_HANDOFF.md. The pinned official nginx:1-alpine-slim
+runtime was rebuilt with supported apk upgrades and scanned at 0 critical, 2 high, 0 medium, 0 low
+across 26 packages and 12 MB; only upstream musl and BusyBox fixes remain unavailable in the
+selected repository.
 
 Do not merge, tag, deploy, or modify application code when resuming unless the architect and
 product owner provide the required approval and scope.

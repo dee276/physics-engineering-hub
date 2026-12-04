@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { createTiNspireEquilibrium3DCasText } from '../../simulation/reports/equilibrium-3d-report';
 import { Vector3 } from '../../simulation/math/vector3';
 
@@ -6,6 +6,7 @@ import { Vector3 } from '../../simulation/math/vector3';
   selector: 'app-ti-nspire',
   imports: [],
   templateUrl: './ti-nspire.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ti-nspire.scss',
 })
 export class TiNspire {

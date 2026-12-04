@@ -57,7 +57,15 @@ function collectTarPaths(npmLs) {
   return paths;
 }
 
-export function evaluateAudit(report, auditExitCode = 0, lockfile, now = new Date(), npmLs) {
+function isExpectedMissingTarInventory(npmLs, npmLsExitCode) {
+  if (npmLsExitCode !== 1 || !npmLs || typeof npmLs !== 'object') return false;
+  if (npmLs.error || npmLs.problems?.length || collectTarPaths(npmLs).length) return false;
+  return typeof npmLs.name === 'string'
+    && typeof npmLs.version === 'string'
+    && (!npmLs.dependencies || Object.keys(npmLs.dependencies).length === 0);
+}
+
+export function evaluateAudit(report, auditExitCode = 0, lockfile, now = new Date(), npmLs, npmLsExitCode = 0) {
   const errors = [];
   const vulnerabilities = report?.vulnerabilities;
   const expectedNames = Object.keys(exceptionPolicy.entries);
@@ -70,7 +78,14 @@ export function evaluateAudit(report, auditExitCode = 0, lockfile, now = new Dat
   }
   const counts = report.metadata.vulnerabilities;
   const countTotal = ['info', 'low', 'moderate', 'high', 'critical'].reduce((total, severity) => total + Number(counts[severity] ?? 0), 0);
-  if (counts.total !== countTotal || counts.total !== expectedNames.length) errors.push('npm audit metadata counts do not match the approved exception inventory.');
+  if (counts.total !== countTotal) errors.push('npm audit metadata counts do not match the reported vulnerability inventory.');
+  if (counts.total !== 0 && counts.total !== expectedNames.length) errors.push('npm audit metadata counts do not match the approved exception inventory.');
+  if (auditExitCode !== 0 && counts.total === 0) errors.push('npm audit reported a clean inventory with a nonzero exit code.');
+  const expectedMissingTar = isExpectedMissingTarInventory(npmLs, npmLsExitCode);
+  if (npmLsExitCode !== 0 && !expectedMissingTar) errors.push(`npm ls tar inventory inspection failed with exit code ${npmLsExitCode}.`);
+  if (counts.total === 0 && Object.keys(vulnerabilities).length === 0 && errors.length === 0) {
+    return { ok: true, errors: [] };
+  }
   if (sorted(Object.keys(vulnerabilities)).join('|') !== sorted(expectedNames).join('|')) errors.push('npm audit package inventory differs from the approved exception inventory.');
   for (const [packageName, expected] of Object.entries(exceptionPolicy.entries)) {
     const finding = vulnerabilities[packageName];
@@ -83,14 +98,14 @@ export function evaluateAudit(report, auditExitCode = 0, lockfile, now = new Dat
     }
   }
   if (sorted(collectAdvisoryIds(vulnerabilities)).join('|') !== sorted(exceptionPolicy.advisoryIds).join('|')) errors.push('npm audit advisory IDs changed; no new advisory is automatically enrolled.');
-  if (npmLs && sorted(collectTarPaths(npmLs)).join('|') !== sorted(exceptionPolicy.tarDependencyPaths).join('|')) errors.push('tar dependency paths changed from the approved Angular CLI paths.');
+  if (npmLs && !expectedMissingTar && sorted(collectTarPaths(npmLs)).join('|') !== sorted(exceptionPolicy.tarDependencyPaths).join('|')) errors.push('tar dependency paths changed from the approved Angular CLI paths.');
   return { ok: errors.length === 0, errors };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [reportPath, auditExitCodeText, lockfilePath, npmLsPath] = process.argv.slice(2);
-  if (!reportPath || !auditExitCodeText || !lockfilePath || !npmLsPath) {
-    console.error('Usage: node scripts/audit-policy.mjs <audit-json> <exit-code> <package-lock> <npm-ls-json>');
+  const [reportPath, auditExitCodeText, lockfilePath, npmLsPath, npmLsExitCodeText] = process.argv.slice(2);
+  if (!reportPath || !auditExitCodeText || !lockfilePath || !npmLsPath || !npmLsExitCodeText) {
+    console.error('Usage: node scripts/audit-policy.mjs <audit-json> <audit-exit-code> <package-lock> <npm-ls-json> <npm-ls-exit-code>');
     process.exit(2);
   }
   let report, lockfile, npmLs;
@@ -102,7 +117,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(`Unable to read or parse audit policy inputs: ${error.message}`);
     process.exit(2);
   }
-  const result = evaluateAudit(report, Number(auditExitCodeText), lockfile, new Date(), npmLs);
+  const result = evaluateAudit(report, Number(auditExitCodeText), lockfile, new Date(), npmLs, Number(npmLsExitCodeText));
   const counts = report.metadata?.vulnerabilities ?? {};
   console.log(`Full audit policy: ${counts.total ?? 'unknown'} findings (${counts.critical ?? 'unknown'} critical, ${counts.high ?? 'unknown'} high, ${counts.moderate ?? 'unknown'} moderate, ${counts.low ?? 'unknown'} low).`);
   console.log(`Temporary exception expiry: ${exceptionPolicy.expiresAt}.`);

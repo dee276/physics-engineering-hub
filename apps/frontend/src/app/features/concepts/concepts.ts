@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-concepts',
   imports: [FormsModule],
   templateUrl: './concepts.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './concepts.scss',
 })
 export class Concepts {

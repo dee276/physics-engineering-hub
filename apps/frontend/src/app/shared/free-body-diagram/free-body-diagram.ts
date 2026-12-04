@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 export interface DiagramForce {
   label: string;
@@ -11,6 +11,7 @@ export interface DiagramForce {
   selector: 'app-free-body-diagram',
   imports: [],
   templateUrl: './free-body-diagram.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './free-body-diagram.scss',
 })
 export class FreeBodyDiagram {
