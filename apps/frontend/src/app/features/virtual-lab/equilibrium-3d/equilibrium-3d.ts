@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Vector3 } from '../../../simulation/math/vector3';
 import {
@@ -27,6 +27,7 @@ type SensitivityParameter = 'ba' | 'oc' | 'ruleCenterDistance';
   selector: 'app-equilibrium-three-d',
   imports: [FormsModule, Equilibrium3DViewport],
   templateUrl: './equilibrium-3d.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './equilibrium-3d.scss',
 })
 export class Equilibrium3D {

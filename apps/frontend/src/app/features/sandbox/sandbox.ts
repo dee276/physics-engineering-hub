@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { PhysicsViewport } from '../../shared/physics-viewport/physics-viewport';
@@ -11,6 +11,7 @@ import { Force } from '../../simulation/mechanics/force';
   selector: 'app-sandbox',
   imports: [PhysicsViewport, FormsModule],
   templateUrl: './sandbox.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sandbox.scss',
 })
 export class Sandbox {

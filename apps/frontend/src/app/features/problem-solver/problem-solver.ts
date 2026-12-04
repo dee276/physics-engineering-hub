@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -23,6 +23,7 @@ interface EditableForce {
   selector: 'app-problem-solver',
   imports: [FormsModule, RouterLink],
   templateUrl: './problem-solver.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './problem-solver.scss',
 })
 export class ProblemSolver {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FreeBodyDiagram, DiagramForce } from '../../../shared/free-body-diagram/free-body-diagram';
 import { solveEquilibrium2D } from '../../../simulation/mechanics/statics/equilibrium-2d';
@@ -20,6 +20,7 @@ import {
   selector: 'app-equilibrium-two-d',
   imports: [FormsModule, FreeBodyDiagram],
   templateUrl: './equilibrium-2d.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './equilibrium-2d.scss',
 })
 export class Equilibrium2d {
@@ -169,9 +170,10 @@ export class Equilibrium2d {
   }
 
   downloadFigure(): void {
-    const svg = this.viewMode === 'free-body'
-      ? document.querySelector<SVGSVGElement>('app-free-body-diagram svg')
-      : document.querySelector<SVGSVGElement>('.figure-export-target');
+    const svg =
+      this.viewMode === 'free-body'
+        ? document.querySelector<SVGSVGElement>('app-free-body-diagram svg')
+        : document.querySelector<SVGSVGElement>('.figure-export-target');
     if (!svg) return;
     const copy = svg.cloneNode(true) as SVGSVGElement;
     copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');

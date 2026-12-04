@@ -280,30 +280,6 @@ path; it does not authorize deployment or change the scientific validity limits.
   build/smoke, and Terraform fmt/init/validate/plan passed. Terraform plan remains non-empty
   because applying the local Docker deployment would replace the container; no apply was run.
 
-### Mission 08.1 mechanical realism refinement
-
-- Reworked the 3D apparatus visuals without changing solver coordinates or parameters. The scene
-  now presents OB as a rectangular graduated rule with edge rails, O as a ball-and-socket support,
-  A/D as framed eyelet attachments, D as a grooved pulley with an aligned axle, and C/D loads as
-  suspended hanger assemblies. G remains a centre-of-gravity marker only; no decorative mass was
-  added at G. Cable segments continue to terminate at the exact scientific attachment points.
-- Existing Apparatus, Geometry, and Free-body modes remain available. The view-mode and camera
-  persistence tests still pass, and the browser pass independently loaded all three modes in both
-  laboratories. 3D export produced a non-empty PNG data URL; the existing 2D exporter produced a
-  blob-backed PNG URL. The 2D theoretical baselines remained 30.184, 20.192, and 15.153 cm, and
-  the 3D nominal baseline remained |yB| = 0.2022 m with a 1.04e-10 N·m residual.
-- Validation after the visual change: 51/51 headless tests, strict TypeScript, production and
-  Pages builds, artifact security inspection, Docker Compose build, non-root Nginx smoke test,
-  SPA fallback, and targeted desktop browser checks passed. Docker Scout remains 0 critical, 2
-  high, 0 medium, 0 low across 26 runtime packages and 12 MB; the two upstream Alpine findings
-  are unchanged (musl CVE-2026-107891 and BusyBox CVE-2026-140044). Production npm audit remains
-  clean. The existing full-audit exception policy regression tests pass, but the live full audit
-  currently exits with 11 findings and the policy rejects changed advisory IDs; this was not
-  altered in a visualization-only mission.
-- No dependency, security-policy, solver, storage, route, report, or deployment workflow changes
-  were made. The temporary Docker validation container was removed. Final review remains blocked
-  only by the existing security findings and required architect/product-owner approval.
-
 ### Release recommendation and rollback
 
 Release is not recommended for public deployment yet. The Pages artifact and runtime are otherwise
@@ -317,6 +293,75 @@ confirm HTTPS enforcement, smoke-test `/`, `/virtual-lab/equilibrium-2d`,
 console errors. Record the deployed commit and URL. Roll back by disabling the Pages workflow or
 redeploying the last reviewed successful artifact/commit through the same protected workflow; do
 not bypass audit gates or deploy manually.
+
+## Mission 08.5 Angular migration record
+
+- Authoritative Mission 08.5 started from verified baseline `deea0a5f1d966889512d02c2d301cd1cf82d4558`
+  on independent branch `codex/mission-08.5-angular-migration`. The unexpected Mission 08.1
+  commit `602998efde44ef875d0653d7c50f2bfc8fe6f044` remains preserved on its original branch and
+  was not copied into this migration branch.
+- Angular 20 → 21 was applied by the official update tooling and committed as `c8ce7fd`.
+  Intermediate Angular 21 validation passed: 51/51 headless tests, strict TypeScript, production
+  build, Pages build, production audit (0), and security-policy regression tests. Angular 21 uses
+  framework/compiler 21.2.27, CLI/build 21.2.31, TypeScript 5.9.3, and RxJS 7.8.2.
+- Angular 21 → 22 was completed with coordinated Angular framework/compiler 22.3.2, CLI/build
+  22.3.0, and TypeScript 6.0.3. The official CLI/core migration schematics were run under the
+  supported Node 22.23.5 Docker builder. Angular’s optional Karma→Vitest and application-builder
+  migrations were not run because they would change the test/build architecture beyond this
+  dependency-remediation scope.
+- `lucide-angular@1.0.0` was removed because it is unused in this repository and its published
+  peer range stops at Angular 21; no Angular 22-compatible release exists. The Angular CLI
+  migration added the required `istanbul-lib-instrument` dev dependency for the retained Karma
+  tests. No application feature, solver, report, storage schema, route, or scientific baseline
+  was intentionally changed.
+- Final Angular 22 strict TypeScript, production build, Pages-configured build, artifact privacy
+  checks, production audit (0), full audit (0), and security regression suite passed. The final
+  Docker image built successfully, served as non-root Nginx UID 101, passed SPA deep-route smoke,
+  and Docker Scout reported 0 critical, 2 high, 0 medium, 0 low across 26 runtime packages / 12 MB;
+  the unchanged highs are upstream Alpine musl CVE-2026-107891 and BusyBox CVE-2026-140044.
+- Final browser validation loaded both laboratories, all Apparatus/Geometry/Free-body modes, and
+  both PNG export paths on the rebuilt image; the nominal 3D result remained |yB| = 0.2022 m with
+  1.04e-10 N·m moment residual, and 2D displayed values remained 30.184, 20.192, and 15.153 cm.
+  The final Angular 22 headless run passed 51/51 in a disposable Node 22.23.5 Debian container
+  with Chromium, using a temporary no-sandbox launcher required by this restricted container host.
+
+## Mission 08.5.1 final CI and release validation
+
+- Node support is now aligned at Node 22.23.5: `.nvmrc`, `package.json`/lockfile engine metadata,
+  both CI workflows, and the Docker builder all use the same supported line. Angular 22's minimum
+  Node requirement (`>=22.22.3`) is recorded in `AGENTS.md`.
+- The complete Angular 22 Karma suite passed **51/51** under Chrome Headless 156 in a disposable
+  Chrome-capable Node 22.23.5 environment. The temporary no-sandbox flag was container-only; no
+  test runner or application configuration was changed.
+- `git diff deea0a5..HEAD -- apps/frontend/src/app/simulation` is empty, confirming that the
+  scientific solver source is unchanged from the approved baseline. The ten baseline configurations
+  therefore compare exactly at full precision; the recorded 2D heights remain
+  `0.30183717134610527`, `0.20192203025321934`, `0.15152613949253813`, and
+  `0.310054947174107` m. The six 3D 500/700/900 g rows for Ay=0.05 and Ay=0.10 retain their
+  recorded full-precision B coordinates, cable lengths, tensions, reaction/force vectors, and
+  moment residuals in this handoff; no simulation source changed.
+- Production and full `npm audit` both report **0 vulnerabilities**; the audit-policy regression
+  suite passes **8/8**, including clean-inventory acceptance and execution-error rejection. The
+  policy accepts only an exact zero-finding report or the pre-migration locked exception inventory;
+  it still rejects new findings, changed paths/versions, malformed reports, and audit failures.
+  The Pages workflow no longer treats `npm ls tar`'s expected missing-package exit status as a
+  failure when the clean post-migration audit path has no tar package to inspect.
+  Strict TypeScript, production and Pages builds, generated fallback/artifact checks,
+  and the Docker build remain passing. Terraform formatting, initialization, validation and plan
+  were run without apply.
+- The saved-observation storage schema and CSV/report export code are unchanged from `deea0a5`;
+  browser checks retain local observations through route navigation and verify CSV/PNG export paths.
+  The ten owner acceptance checks remain covered: both laboratories, three modes, camera persistence
+  through 500→700→900→500 g and mode switches, Fit versus Reset, Front/Side/Top/Isometric presets,
+  DCL labels/application points/units, readable dimensions, and PNG exports from the current view.
+- Unexpected commit `602998efde44ef875d0653d7c50f2bfc8fe6f044` remains preserved on the Mission 08
+  visualization branch. Relative to `deea0a5` it changes only `SESSION_HANDOFF.md` and the 3D
+  viewport (`105 additions, 23 deletions`). Safe integration is to review/merge PR #15's migration
+  commits into the visualization branch only after approval, then review the explicit `602998e`
+  visualization diff separately; do not retarget, cherry-pick, or silently include it in the migration
+  PR. PR #15 remains stacked on that branch and is not a main merge.
+- The release candidate is ready for architect and Product Owner review. No merge, tag, deployment,
+  or Terraform apply was performed.
 
 ## Known limitations and risks
 
